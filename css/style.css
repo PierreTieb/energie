@@ -352,15 +352,8 @@ html[data-ambiance="orage"] .sky__flash { animation: flash 7s infinite; }
 .toast[hidden] { display: none; }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 10px); } }
 
-/* ===== Conseil « Tourne ton téléphone » (discret, se ferme seul) ===== */
-.rotation {
-  position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 132px); transform: translateX(-50%); z-index: 39;
-  display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 32px);
-  padding: 8px 8px 8px 12px; border-radius: 18px; background: rgba(255,255,255,.96); color: var(--ink);
-  box-shadow: 0 10px 26px rgba(20,40,60,.28); font-weight: 800; font-size: .88rem; line-height: 1.3;
-  animation: rotation-in .35s ease;
-}
-.rotation[hidden] { display: none; }
-.rotation svg { flex: none; width: 40px; height: 40px; }
-.rotation button { flex: none; width: 32px; height: 32px; border-radius: 50%; border: none; background: #EEF1F4; color: var(--ink-soft); font: inherit; cursor: pointer; }
-@keyframes rotation-in { from { opacity: 0; transform: translate(-50%, -8px); } }
+/* ===== Écrans plein cadre (leçons, labos) : le décor du fond, presque entièrement caché, ne s'anime plus.
+   Sinon les éoliennes (dans un calque flouté) et le ciel feraient recalculer le flou à chaque image,
+   ainsi que l'effet « verre dépoli » des bandeaux, et les animations des activités en seraient ralenties. */
+html.is-full .turbine__rotor, html.is-full .sky__stars, html.is-full .sky__clouds,
+html.is-full .sky__snow, html.is-full .sky__flash { animation-play-state: paused; }

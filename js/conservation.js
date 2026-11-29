@@ -106,7 +106,9 @@
     '<div class="cs">' +
       '<div class="cs-stage">' +
         '<div class="cs-scene"><svg class="cs-svg cs-svg--fond" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Piste et objet"></svg>' +
+          '<svg class="cs-svg cs-svg--chaleur" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>' +
           '<svg class="cs-svg cs-svg--vif" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>' +
+          '<div class="cs-objet" aria-hidden="true"><svg viewBox="-40 -50 80 80"></svg></div>' +
           '<div class="cs-read" aria-live="off"></div>' +
           '<button type="button" class="cs-depart" data-a="up" title="Remettre au départ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.1-5M5 4v4h4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Remettre au départ</span></button>' +
         '</div>' +
@@ -132,6 +134,17 @@
     var S = null, raf = 0, last = 0, alive = true, speed = 1;
     host.innerHTML = TEMPLATE;
     var svg = host.querySelector('.cs-svg--fond'), vif = host.querySelector('.cs-svg--vif'), read = host.querySelector('.cs-read');
+    var chaleur = host.querySelector('.cs-svg--chaleur'), objet = host.querySelector('.cs-objet'), objetSvgEl = objet.firstChild;
+    var sceneEl = host.querySelector('.cs-scene'), K = 1;
+    // Échelle de la scène (unités du dessin → pixels), recalculée seulement quand sa taille change
+    function echelle() {
+      K = (sceneEl.clientWidth || 1000) / 1000;
+      objet.style.width = (80 * K) + 'px'; objet.style.height = (80 * K) + 'px';
+      objet.style.transformOrigin = (40 * K) + 'px ' + (50 * K) + 'px';
+      vu = {}; dirty = true;
+    }
+    var obs = window.ResizeObserver ? new ResizeObserver(echelle) : null;
+    if (obs) obs.observe(sceneEl); else window.addEventListener('resize', echelle);
     // Valeurs déjà affichées : on ne touche à la page que si quelque chose a changé
     var vu = {}, dirty = true, lastText = 0;
     function poser(el, attr, v) { var k = attr + (el.__k || (el.__k = Math.random())); if (vu[k] === v) return; vu[k] = v; el.setAttribute(attr, v); }
@@ -201,13 +214,15 @@
         '<path d="' + d + '" fill="none" stroke="' + r.rail + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>' +
         '<g class="cs-ticks" stroke="' + (a.id === 'lune' ? '#C9D2E6' : '#52627A') + '" fill="' + (a.id === 'lune' ? '#C9D2E6' : '#52627A') + '">' + ticks + '</g>' +
         (a.note ? '<text class="cs-note" x="990" y="392" text-anchor="end">' + a.nom + ' : ' + a.note + '</text>' : '');
-      // Ce qui bouge, sans filtre, dans une couche à part
-      vif.innerHTML =
-        '<path class="cs-heat" d="' + d + '" fill="none" stroke="#E2453B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>' +
-        '<g class="cs-start"><path class="cs-start__line" d="" stroke-dasharray="6 6"/><text class="cs-start__txt"></text></g>' +
-        '<g class="cs-obj"><g class="cs-heatw" opacity="0"><path d="M-12-26q3-4 0-8t0-8M0-30q3-4 0-8t0-8M12-26q3-4 0-8t0-8" fill="none" stroke="#E2453B" stroke-width="2.2" stroke-linecap="round"/></g>' + objetSvg(o) + '</g>';
-      els.obj = vif.querySelector('.cs-obj'); els.roll = vif.querySelector('.cs-roll');
-      els.heat = vif.querySelector('.cs-heat'); els.heatw = vif.querySelector('.cs-heatw');
+      // La chaleur : un calque dont seule la transparence change (rien à redessiner)
+      chaleur.innerHTML = '<path d="' + d + '" fill="none" stroke="#E2453B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
+      chaleur.style.opacity = 0;
+      // Le repère de départ (ne change qu'au réglage de la hauteur)
+      vif.innerHTML = '<g class="cs-start"><path class="cs-start__line" d="" stroke-dasharray="6 6"/><text class="cs-start__txt"></text></g>';
+      // L'objet : un petit élément à part, déplacé sans rien redessiner
+      objetSvgEl.innerHTML = '<g class="cs-heatw" opacity="0"><path d="M-12-26q3-4 0-8t0-8M0-30q3-4 0-8t0-8M12-26q3-4 0-8t0-8" fill="none" stroke="#E2453B" stroke-width="2.2" stroke-linecap="round"/></g>' + objetSvg(o);
+      els.obj = objet; els.roll = objetSvgEl.querySelector('.cs-roll');
+      els.heatw = objetSvgEl.querySelector('.cs-heatw');
       els.sl = vif.querySelector('.cs-start__line'); els.st = vif.querySelector('.cs-start__txt');
       vu = {}; dirty = true;
     }
@@ -233,10 +248,12 @@
       var nxp = -Math.sin(ang), nyp = Math.cos(ang); // normale (vers le haut, repère mètres)
       var off = (o.forme === 'balle' || o.forme === 'boule') ? o.r + 5 : 5;
       var X = px(S.x) + nxp * off, Y = py(y(S.x)) - nyp * off;
-      poser(els.obj, 'transform', 'translate(' + X.toFixed(1) + ' ' + Y.toFixed(1) + ') rotate(' + (-ang * 180 / Math.PI).toFixed(1) + ')');
+      var tr = 'translate(' + ((X - 40) * K).toFixed(1) + 'px,' + ((Y - 50) * K).toFixed(1) + 'px) rotate(' + (-ang * 180 / Math.PI).toFixed(1) + 'deg)';
+      if (vu.obj !== tr) { vu.obj = tr; objet.style.transform = tr; }
       if (els.roll) poser(els.roll, 'transform', 'rotate(' + Math.round(S.roll * SX / o.r * 180 / Math.PI) + ')');
       var st = state(), E0 = S.E0 || 1;
-      poser(els.heat, 'opacity', Math.min(.85, st.Eth / E0 * .9).toFixed(2));
+      var op = Math.min(.85, st.Eth / E0 * .9).toFixed(2);
+      if (vu.heat !== op) { vu.heat = op; chaleur.style.opacity = op; }
       var pw = st.running ? Math.min(1, S.power / (E0 * 0.25)) : 0;
       poser(els.heatw, 'opacity', pw.toFixed(1));
       // Hauteur de départ
@@ -322,7 +339,7 @@
       reset();
     });
 
-    buildScene(); buildGauges(); buildCtl(); reset();
+    buildScene(); buildGauges(); buildCtl(); echelle(); reset();
     // Sans réglage à choisir, le panneau des réglages disparaît
     ctl.hidden = !ctl.innerHTML;
     var started = false;
@@ -332,7 +349,7 @@
     return {
       open: open,
       close: function () { if (S) S.running = false; },
-      destroy: function () { alive = false; cancelAnimationFrame(raf); host.innerHTML = ''; },
+      destroy: function () { alive = false; cancelAnimationFrame(raf); if (obs) obs.disconnect(); else window.removeEventListener('resize', echelle); host.innerHTML = ''; },
       state: state, lacher: lacher, remonter: remonter,
       set: function (o) { Object.keys(o).forEach(function (k) { cfg[k] = o[k]; }); buildScene(); buildCtl(); reset(); ctl.hidden = !ctl.innerHTML; }
     };

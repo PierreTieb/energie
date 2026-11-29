@@ -20,56 +20,17 @@
   var meta = document.querySelector('meta[name="theme-color"]');
 
   // ----- Support : téléphone ou ordinateur -----
-  // Un petit écran (téléphone, ou fenêtre très étroite) reçoit la classe « is-phone » :
-  // les activités adaptent alors leurs cases, et le labo des chaînes met son menu en bas.
-  //  - is-phone  : écran étroit (téléphone tenu droit, ou fenêtre étroite) → disposition « téléphone »
-  //  - is-short  : écran peu haut (téléphone tourné) → disposition « ordinateur », en plus compact
-  //  - is-mobile : l'appareil est un téléphone (écran tactile, petit côté < 700 px) → on peut lui proposer de tourner
-  var mobile = window.matchMedia && window.matchMedia('(pointer: coarse)').matches &&
-    Math.min((window.screen && window.screen.width) || 9999, (window.screen && window.screen.height) || 9999) < 700;
+  //  - is-phone : écran étroit (téléphone tenu droit, ou fenêtre étroite) → disposition « téléphone »
+  //  - is-short : écran peu haut (téléphone tourné) → disposition « ordinateur », en plus compact
+  // On ne demande jamais de tourner le téléphone : les deux sens fonctionnent.
   function detect() {
     root.classList.toggle('is-phone', window.innerWidth < 700);
     root.classList.toggle('is-short', window.innerHeight < 500 && window.innerWidth >= 700);
-    root.classList.toggle('is-mobile', !!mobile);
     root.classList.toggle('is-touch', window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-    if (window.App && window.App.rotation) window.App.rotation();
   }
   detect();
   window.addEventListener('resize', detect);
   window.addEventListener('orientationchange', function () { setTimeout(detect, 250); });
-
-  // ----- « Tourne ton téléphone » : conseil discret, jamais imposé -----
-  // Proposé dans les labos et dans les étapes de leçon qui contiennent un labo, seulement sur téléphone tenu droit.
-  // Il disparaît seul, ou dès qu'on tourne le téléphone ; fermé avec la croix, il ne revient plus.
-  var conseil = null, conseilTimer = 0;
-  function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* rien */ } }
-  function sessGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
-  function sessSet(k) { try { sessionStorage.setItem(k, '1'); } catch (e) { /* rien */ } }
-  function cacherConseil() { if (conseil) conseil.hidden = true; clearTimeout(conseilTimer); }
-  function proposerRotation(cle) {
-    var portrait = window.innerHeight > window.innerWidth;
-    if (!mobile || !portrait || storeGet('energie.rotation.non') || sessGet('energie.rotation.' + cle)) { cacherConseil(); return; }
-    sessSet('energie.rotation.' + cle);
-    if (!conseil) {
-      conseil = document.createElement('div');
-      conseil.className = 'rotation';
-      conseil.setAttribute('role', 'status');
-      conseil.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><g filter="url(#pastel)">' +
-        '<rect x="8" y="14" width="20" height="30" rx="4" fill="#E4F3FF" stroke="#3F86C8" stroke-width="2.4"/>' +
-        '<rect x="14" y="24" width="30" height="20" rx="4" fill="#FFE7A6" stroke="#C98A2E" stroke-width="2.4" opacity=".9"/>' +
-        '<path d="M30 6a12 12 0 0 1 12 12" fill="none" stroke="#2E7E48" stroke-width="2.6" stroke-linecap="round"/><path d="M38 16l4 3 3-4" fill="none" stroke="#2E7E48" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>' +
-        '<span>Tourne ton téléphone pour avoir plus de place.</span>' +
-        '<button type="button" aria-label="Ne plus proposer">✕</button>';
-      conseil.querySelector('button').addEventListener('click', function () { storeSet('energie.rotation.non', '1'); cacherConseil(); });
-      document.body.appendChild(conseil);
-    }
-    conseil.hidden = false;
-    clearTimeout(conseilTimer);
-    conseilTimer = setTimeout(cacherConseil, 7000);
-  }
-  // Appelé à chaque changement de taille : le conseil disparaît dès que le téléphone est tourné
-  function rotation() { if (conseil && !conseil.hidden && window.innerWidth > window.innerHeight) cacherConseil(); }
 
   // ----- Ciel des leçons : mélange aube → jour → crépuscule -----
   var SKY_VARS = ['--sky-top', '--sky-mid', '--sky-low', '--hill-far', '--hill-mid', '--hill-near', '--turbine', '--glow', '--title', '--title-shadow', '--subtitle'];
@@ -214,7 +175,6 @@
     current = id;
     window.scrollTo(0, 0);
     openLab(id);
-    if (id === 'screen-chaine' || id === 'screen-conservation') proposerRotation(id); else cacherConseil();
     var h = HASH[id] || (id === 'screen-lecon' ? location.hash : '');
     if (location.hash !== h) history.replaceState(null, '', location.pathname + location.search + h);
   }
@@ -229,8 +189,7 @@
     if (b) show(b.dataset.go);
   });
 
-  window.App = { show: show, say: say, setSky: setSky, lessonT: lessonT, current: function () { return current; },
-    rotation: rotation, proposerRotation: proposerRotation, cacherConseil: cacherConseil };
+  window.App = { show: show, say: say, setSky: setSky, lessonT: lessonT, current: function () { return current; } };
 
   // Accès direct : …/index.html#lecons, #bac-a-sable, #chaine, #conservation ou #lecon-<id>
   window.addEventListener('DOMContentLoaded', function () {

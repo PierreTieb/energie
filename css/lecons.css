@@ -359,7 +359,11 @@
 /* Le décor filtré est gardé en mémoire comme une image ; seule la couche du dessus est redessinée */
 .cs-scene { contain: paint; }
 .cs-svg--fond { transform: translateZ(0); }
-.cs-svg--vif { position: absolute; inset: 0; pointer-events: none; }
+.cs-svg--vif, .cs-svg--chaleur { position: absolute; inset: 0; pointer-events: none; }
+.cs-svg--chaleur { opacity: 0; will-change: opacity; }
+/* L'objet qui roule : déplacé par la carte graphique, sans redessiner la scène */
+.cs-objet { position: absolute; left: 0; top: 0; width: 80px; height: 80px; pointer-events: none; will-change: transform; }
+.cs-objet svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .cs-read { position: absolute; left: 10px; top: 10px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
 .cs-read span { padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.85); font-size: .8rem; font-weight: 700; }
 .cs-depart {
