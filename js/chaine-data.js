@@ -16,6 +16,8 @@
     nucleaire:  { nom: 'Énergie nucléaire',  court: 'Nucléaire',  fill: '#FFB81F', stroke: '#DC7F00', ink: '#5A2E00' }
   };
   var ORDRE_FORMES = ['thermique', 'lumineuse', 'mecanique', 'chimique', 'electrique', 'nucleaire'];
+  // Nom court écrit dans les flèches qu'on manipule (« E. Thermique ») ; le nom complet reste dans « À retenir » et les consignes
+  ORDRE_FORMES.forEach(function (id) { FORMES[id].abr = 'E. ' + FORMES[id].court; });
 
   // Symbole « radioactif » centré en (32, 34), rayon 13
   var TREFLE = '<path d="M30 30.5L25.5 22.7A13 13 0 0 1 38.5 22.7L34 30.5A4 4 0 0 0 30 30.5Z"/>' +

@@ -29,8 +29,8 @@
   var FORK_MIN = 50;     // écart minimal du bout d'une branche par rapport à l'axe
   var SNAP_PX = 48;      // rayon d'aimantation (px écran)
   var Z_MIN = 0.3, Z_MAX = 2.2;
-  var COL_W = { source: 112, conv: 140, fleche: 172 };
-  var PAL_ARROW = 164;   // longueur des flèches du menu (le nom complet « Énergie … » doit tenir)
+  var COL_W = { source: 112, conv: 140, fleche: 132 };
+  var PAL_ARROW = 124;   // longueur des flèches du menu (le nom court « E. … » doit tenir)
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function icon(svg) { return '<svg viewBox="0 0 64 64" aria-hidden="true"><g filter="url(#pastel)">' + svg + '</g></svg>'; }
@@ -104,7 +104,7 @@
       if (n.kind === 'fleche') {
         var f = FORMES[n.ref];
         inner.innerHTML = '<svg class="fl-svg" height="' + ARROW_H + '" aria-hidden="true"><g filter="url(#pastel)"><path class="fl-path" fill="' + f.fill + '" stroke="' + f.stroke + '" stroke-width="2.2" stroke-linejoin="round"/></g></svg>' +
-          '<span class="fl-label" style="color:' + f.ink + '">' + f.nom + '</span>';
+          '<span class="fl-label" style="color:' + f.ink + '">' + f.abr + '</span>';
         layerA.appendChild(e);
       } else {
         var d = def(n), s = dims(n);
@@ -281,7 +281,7 @@
       var v = visibleBox(), r = wsRect(), b = bounds();
       if (!b) { view.z = 1; view.x = v.w / 2; view.y = v.h / 2; applyView(); return; }
       // Une petite chaîne imposée reste à gauche, pour laisser de la place à ce que l'élève ajoute
-      var pad = 60, extra = opts.room || 0;
+      var pad = phone ? 16 : 60, extra = opts.room || 0;
       var z = Math.min((v.w - pad * 2) / (b.x2 - b.x1 + extra), (v.h - pad * 2) / (b.y2 - b.y1), opts.maxZoom || 1.2);
       view.z = Math.max(Z_MIN, z);
       view.x = (v.left - r.left) + v.w / 2 - ((b.x1 + b.x2 + extra) / 2) * view.z;
@@ -486,7 +486,10 @@
       // Téléphone : un geste vers le haut depuis le menu sort la pièce ; un geste de côté fait défiler le menu
       if (pending && ev.pointerId === pending.pid) {
         var dx = ev.clientX - pending.sx, dy = ev.clientY - pending.sy;
-        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { pending = null; return; }
+        // Menu qui ne défile pas (ex. les six flèches en grille) : tout geste sort la pièce
+        var list = pending.it.parentNode, defile = list.scrollWidth > list.clientWidth + 2;
+        if (defile && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { pending = null; return; }
+        if (!defile && Math.hypot(dx, dy) > 10) { var it0 = pending.it; pending = null; takeFromPalette(it0, ev); return; }
         if (Math.abs(dy) > 10) { var it = pending.it; pending = null; takeFromPalette(it, ev); }
         return;
       }
@@ -535,7 +538,7 @@
             var f = FORMES[x];
             it = el('div', 'pal-item pal-item--fleche',
               '<svg viewBox="0 0 ' + PAL_ARROW + ' 46" aria-hidden="true"><g filter="url(#pastel)"><path d="' + arrowPath(PAL_ARROW) + '" fill="' + f.fill + '" stroke="' + f.stroke + '" stroke-width="2.2" stroke-linejoin="round"/></g></svg>' +
-              '<span class="pal-item__label" style="color:' + f.ink + '">' + f.nom + '</span>');
+              '<span class="pal-item__label" style="color:' + f.ink + '">' + f.abr + '</span>');
             x = { id: x };
           }
           it.dataset.kind = k; it.dataset.ref = x.id; box.appendChild(it);
@@ -549,6 +552,7 @@
         return '<button type="button" class="pal-tab" role="tab" data-tab="' + c.dataset.col + '" aria-selected="' + (i === 0) + '">' + c.querySelector('.pal-col__title').textContent + '</button>';
       }).join('');
       if (cols2.length) palette.dataset.tab = cols2[0].dataset.col;
+      tabs.hidden = cols2.length < 2;   // une seule colonne : pas besoin d'onglets
       tabs.addEventListener('click', function (ev) {
         var b = ev.target.closest('.pal-tab');
         if (!b) return;

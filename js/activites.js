@@ -32,6 +32,30 @@
   }
   var FRAC = '<span class="frac"><span>1</span><span>2</span></span>';
 
+  // Une zone de texte (message, conseil, réponse) garde toujours la même hauteur : on mesure, à la même
+  // largeur, chacun des textes qu'elle pourra afficher, et on lui donne la hauteur du plus long.
+  // Ainsi rien ne bouge à l'écran quand un message apparaît ou change.
+  var MESURES = [];
+  function reserver(box, textes) {
+    textes = textes.filter(function (t) { return t; });
+    if (getComputedStyle(box).display === 'block') box.style.display = 'flow-root';
+    function mesure() {
+      if (!box.isConnected || !box.clientWidth) return;
+      var m = box.cloneNode(false);
+      m.removeAttribute('id');
+      m.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;height:auto;min-height:0;display:' + getComputedStyle(box).display + ';width:' + box.clientWidth + 'px';
+      box.parentNode.appendChild(m);
+      var hmax = 0;
+      textes.forEach(function (t) { m.innerHTML = t; hmax = Math.max(hmax, m.offsetHeight); });
+      m.remove();
+      box.style.minHeight = Math.ceil(hmax) + 'px';
+    }
+    MESURES.push(mesure);
+    mesure();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(mesure);
+  }
+  window.addEventListener('resize', function () { MESURES.forEach(function (f) { f(); }); });
+
   // Petites chaînes trop longues : elles passent à la ligne, et une fine flèche relie la fin d'une ligne au début de la suivante
   var SVGNS = 'http://www.w3.org/2000/svg';
   function lier(root) {
@@ -78,6 +102,7 @@
       return '<button type="button" class="qcm__c" data-c="' + i + '"><b>' + 'ABCDEF'[k] + '</b><span>' + q.choix[i] + '</span></button>';
     }).join('') + '</div><p class="qcm__msg" aria-live="polite"></p></div>';
     var msg = box.querySelector('.qcm__msg'), done = false;
+    reserver(msg, [q.bravo || 'Bravo !', q.indice || 'Ce n\'est pas ça : réfléchis encore.'].concat(q.faux || []));
     box.querySelector('.qcm__list').addEventListener('click', function (ev) {
       var b = ev.target.closest('.qcm__c');
       if (!b || done) return;
@@ -194,6 +219,11 @@
       '<div class="sc-found"></div></div>';
     var g = host.querySelector('.sc-items'), marks = host.querySelector('.sc-marks');
     var count = host.querySelector('.sc-count'), msg = host.querySelector('.sc-msg'), found = host.querySelector('.sc-found');
+    reserver(msg, s.elements.map(function (e) { return e.msg; }));
+    // Les étiquettes des éléments trouvés : la place de toutes est prévue dès le départ
+    reserver(found, [s.elements.filter(function (e) { return e.energie; }).map(function (e) {
+      return '<span class="sc-chip">' + ico(e.icone || e.id, 'sc-chip__ico') + e.nom + '</span>';
+    }).join('')]);
     var total = s.elements.filter(function (e) { return e.energie; }).length, ok = {};
     s.elements.forEach(function (e) {
       var p = SCENE_POS[e.id];
@@ -230,6 +260,34 @@
       '<div class="tri-bacs" style="--cols:' + cols + '"></div><p class="tri-count"></p></div>';
     var tray = host.querySelector('.tri-tray'), bacs = host.querySelector('.tri-bacs');
     var msg = host.querySelector('.tri-msg'), count = host.querySelector('.tri-count');
+    var textes = [s.faux || 'Pas tout à fait… réfléchis encore.', 'Oui !'];
+    s.items.forEach(function (it) {
+      Object.keys(it.non || {}).forEach(function (k) { textes.push(it.non[k]); });
+      Object.keys(it.oui || {}).forEach(function (k) { textes.push(it.oui[k]); });
+      if (it.bravo) textes.push(it.bravo);
+    });
+    reserver(msg, textes);
+    function chipHtml(it) {
+      return '<span class="tri-chip" data-id="' + it.id + '">' + ico(it.icone || it.id, 'tri-chip__ico') + '<span class="tri-chip__nom">' + it.nom + '</span></span>';
+    }
+    // Les familles se partagent la hauteur de l'écran (rien à faire défiler). Si leurs cases sont trop petites pour
+    // montrer le nom de tous les éléments qu'elles pourront recevoir, on n'y montre que les icônes, dès le départ.
+    var triRoot = host.querySelector('.tri');
+    function placeBacs() {
+      var corps = [].slice.call(bacs.querySelectorAll('.tri-bac__body'));
+      triRoot.classList.remove('tri--compact');
+      var trop = corps.some(function (c) {
+        var b = c.parentNode.dataset.bac, m = c.cloneNode(false);
+        m.style.cssText = 'position:absolute;left:-9999px;visibility:hidden;min-height:0;height:auto;flex:none;width:' + c.clientWidth + 'px';
+        c.parentNode.appendChild(m);
+        m.innerHTML = s.items.filter(function (it) { return it.ok.indexOf(b) >= 0; }).map(chipHtml).join('');
+        var h = m.offsetHeight;
+        m.remove();
+        return h > c.clientHeight + 1;
+      });
+      triRoot.classList.toggle('tri--compact', trop);
+    }
+    MESURES.push(placeBacs);
     var placed = {};
     shuffle(s.items).forEach(function (it) {
       tray.insertAdjacentHTML('beforeend', '<div class="tri-card" data-id="' + it.id + '">' + ico(it.icone || it.id, 'tri-card__ico') + '<span>' + it.nom + '</span><i class="tri-card__n"></i></div>');
@@ -239,6 +297,7 @@
       bacs.insertAdjacentHTML('beforeend', '<div class="tri-bac" data-bac="' + b.id + '" style="--f:' + (c.fill || '#E6EEF5') + ';--s:' + (c.stroke || '#7D8EA0') + ';--i:' + (c.ink || '#23344A') + '">' +
         '<div class="tri-bac__head"><b>' + b.nom + '</b>' + (b.desc ? '<small>' + b.desc + '</small>' : '') + '</div><div class="tri-bac__body"></div></div>');
     });
+    placeBacs();
     function item(id) { return s.items.filter(function (x) { return x.id === id; })[0]; }
     function upd() {
       var n = Object.keys(placed).length;
@@ -246,7 +305,7 @@
       if (n === s.items.length) api.reussi();
     }
     function chip(it, bacEl) {
-      bacEl.querySelector('.tri-bac__body').insertAdjacentHTML('beforeend', '<span class="tri-chip" data-id="' + it.id + '"' + (s.multi ? ' title="Retirer"' : '') + '>' + ico(it.icone || it.id, 'tri-chip__ico') + it.nom + '</span>');
+      bacEl.querySelector('.tri-bac__body').insertAdjacentHTML('beforeend', '<span class="tri-chip" data-id="' + it.id + '" title="' + it.nom + (s.multi ? ' (toucher pour retirer)' : '') + '">' + ico(it.icone || it.id, 'tri-chip__ico') + '<span class="tri-chip__nom">' + it.nom + '</span></span>');
     }
     function drop(card, bacEl) {
       var it = item(card.dataset.id), b = bacEl.dataset.bac;
@@ -352,7 +411,7 @@
       }).join('') + '</g>',
     chimique: '<g class="fx fx--chi" fill="#DABDED" stroke="#9463BA" stroke-width="2"><circle cx="-40" cy="-80" r="7"/><circle cx="-24" cy="-96" r="5"/><circle cx="36" cy="-86" r="6"/></g>'
   };
-  var CV_W = 176;
+  var CV_W = 136;
   function actConvertisseur(host, s, api) {
     var c = Chaine.REF['conv:' + s.conv], on = false, slots = { in: null, out: [] };
     host.innerHTML = '<div class="cv">' +
@@ -365,8 +424,11 @@
           return '<div class="cv-slot cv-slot--out" data-slot="out' + i + '"><span class="cv-slot__l">Énergie produite</span><div class="cv-slot__box"></div></div>';
         }).join('') + '</div>' +
       '</div><p class="cv-msg" aria-live="polite">Allume d\'abord l\'appareil pour observer ce qu\'il fait.</p>' +
-      '<div class="cv-pal">' + ORDRE.map(function (f) { return '<div class="cv-arrow" data-f="' + f + '" style="color:' + F[f].ink + '">' + arrowSvg(f, CV_W) + '<span>' + F[f].nom + '</span></div>'; }).join('') + '</div></div>';
+      '<div class="cv-pal">' + ORDRE.map(function (f) { return '<div class="cv-arrow" data-f="' + f + '" style="color:' + F[f].ink + '">' + arrowSvg(f, CV_W) + '<span>' + F[f].abr + '</span></div>'; }).join('') + '</div></div>';
     var root = host.querySelector('.cv'), fx = host.querySelector('.cv-fx'), msg = host.querySelector('.cv-msg'), sw = host.querySelector('.cv-switch');
+    reserver(msg, ['Allume d\'abord l\'appareil pour observer ce qu\'il fait.', 'Observe bien, puis glisse les bonnes flèches dans les cases.',
+      s.indiceIn || 'Ce n\'est pas l\'énergie que consomme cet appareil.', s.indiceOut || 'Ce n\'est pas ce que produit cet appareil.',
+      'Cette énergie est déjà placée.', 'Oui ! Continue.', s.bravo || 'Bravo !']);
     sw.addEventListener('click', function () {
       on = !on;
       sw.setAttribute('aria-pressed', on); sw.querySelector('span').textContent = on ? 'Éteindre' : 'Allumer';
@@ -375,7 +437,7 @@
       if (on && !slots.in) { msg.className = 'cv-msg'; msg.textContent = 'Observe bien, puis glisse les bonnes flèches dans les cases.'; }
     });
     function put(slotEl, f) {
-      slotEl.querySelector('.cv-slot__box').innerHTML = '<span class="cv-put" style="color:' + F[f].ink + '">' + arrowSvg(f, CV_W) + '<span>' + F[f].nom + '</span></span>';
+      slotEl.querySelector('.cv-slot__box').innerHTML = '<span class="cv-put" style="color:' + F[f].ink + '">' + arrowSvg(f, CV_W) + '<span>' + F[f].abr + '</span></span>';
       slotEl.classList.add('is-full'); bump(slotEl, 'pop');
     }
     function drop(a, slotEl) {
@@ -455,7 +517,7 @@
         '<button type="button" class="cs-btn cs-btn--go bl-go">Lancer</button>' +
       '</div>' +
       '<div class="bl-bottom"><table class="bl-tab"><thead><tr><th>Balle</th><th>Masse</th><th>Vitesse</th><th>Distance parcourue par la cible</th></tr></thead><tbody></tbody></table>' +
-      '<div class="bl-q" hidden></div></div></div>';
+      '<div class="bl-q' + (s.question ? ' is-wait' : '') + '"></div></div></div>';
     var ball = host.querySelector('.bl-ball'), cible = host.querySelector('.bl-cible'), dtxt = host.querySelector('.bl-d');
     var tbody = host.querySelector('.bl-tab tbody'), qbox = host.querySelector('.bl-q'), go = host.querySelector('.bl-go');
     var cur = { b: 'basket', v: 3 }, res = [], busy = false, raf = 0, asked = false;
@@ -463,6 +525,8 @@
     function placeBall(b, x) { ball.innerHTML = '<g transform="translate(' + x + ' ' + (FLOOR - b.r) + ')">' + balleSvg(b) + '</g>'; }
     function placeCible(d) { cible.setAttribute('transform', 'translate(' + (X0 + d * PXM) + ' 0)'); }
     placeBall(B(cur.b), 110); placeCible(0);
+    tbody.innerHTML = lignesTab();
+    if (s.question) qcm(qbox, s.question, function () { api.reussi(); });
     host.querySelector('.bl-ctl').addEventListener('click', function (ev) {
       var c = ev.target.closest('.cs-chip');
       if (c && !busy) {
@@ -498,11 +562,17 @@
       busy = false; go.disabled = false;
       dtxt.textContent = d < 0.01 ? num(d * 1000, 0) + ' mm' : num(d * 100, 0) + ' cm';
       res.unshift({ b: b, v: v, d: d });
-      tbody.innerHTML = res.slice(0, 8).map(function (r) {
+      tbody.innerHTML = lignesTab();
+      verifier();
+    }
+    // Le tableau garde toujours 4 lignes (les 4 derniers lancers) : il ne grandit pas
+    function lignesTab() {
+      var rows = res.slice(0, 4).map(function (r) {
         return '<tr><td>' + r.b.nom + '</td><td>' + num(r.b.m * 1000, r.b.m < 0.01 ? 1 : 0) + ' g</td><td>' + (r.v === 3 ? 'Faible' : 'Forte') + ' (' + r.v + ' m/s)</td><td><b>' +
           (r.d < 0.01 ? num(r.d * 1000, 0) + ' mm' : num(r.d * 100, 0) + ' cm') + '</b></td></tr>';
-      }).join('');
-      verifier();
+      });
+      while (rows.length < 4) rows.push('<tr class="is-empty"><td>&nbsp;</td><td></td><td></td><td></td></tr>');
+      return rows.join('');
     }
     function a(bid, v) { return res.some(function (r) { return r.b.id === bid && (v == null || r.v === v); }); }
     function verifier() {
@@ -512,8 +582,7 @@
       if (s.mode === 'masse') pret = VITESSES.some(function (v) { return a('basket', v.v) && a('medecine', v.v); });
       if (s.mode === 'vitesse') pret = BALLES.some(function (b) { return a(b.id, 3) && a(b.id, 6); });
       if (!pret) return;
-      asked = true; qbox.hidden = false;
-      qcm(qbox, s.question, function () { api.reussi(); });
+      asked = true; qbox.classList.remove('is-wait');
     }
     return { destroy: function () { cancelAnimationFrame(raf); }, start: function () { if (res.length) verifier(); } };
   }
@@ -566,6 +635,8 @@
         '<button type="button" class="qcm__c" data-r="=">=<span>Autant l\'un que l\'autre</span></button></div>' +
         '<p class="qcm__msg" aria-live="polite"></p></div></div>';
     var msg = host.querySelector('.pf-q .qcm__msg');
+    reserver(msg, ['Regarde bien…', 'Bien vu ! ' + cas.explication,
+      'Ce n\'est pas ça. ' + cas.explication + ' <button type="button" class="lc-btn lc-btn--small pf-retry">Revoir la question</button>']);
     var Epp = { a: OBJ_PIED[cas.a.o].m * cas.a.g * cas.a.h, b: OBJ_PIED[cas.b.o].m * cas.b.g * cas.b.h };
     var maxE = Math.max(Epp.a, Epp.b);
     function reset() {
@@ -698,7 +769,7 @@
         v = VOITURE.v * (1 - k);
         heat = Math.max(heat, k * .95);
         stop.setAttribute('fill', '#FF4A3A');
-        if (k >= 1) { braking = null; v = 0; formule(0); }
+        if (k >= 1) { braking = null; v = 0; bottom.classList.remove('is-braking'); }
         setSpeed();
       }
       off += v * 30 * dt;
@@ -720,6 +791,13 @@
         '<p class="ft-hint" aria-live="polite"></p><div class="ft-res"></div></div>';
       var ok = {}, hint = bottom.querySelector('.ft-hint'), resEl = bottom.querySelector('.ft-res');
       var exp = { m: VOITURE.m, v: vAttendue };
+      reserver(hint, ['La vitesse doit être en mètres par seconde (m/s) : regarde sous le compteur.', 'La masse doit être en kilogrammes (kg) : regarde ce qui est écrit sur la voiture.',
+        'Regarde la masse écrite sur la voiture.', 'Regarde la vitesse indiquée par le compteur.']);
+      reserver(resEl, [lignesRes().map(function (l) { return '<p class="ft-l ft-l--res">' + l + '</p>'; }).join('')]);
+      function lignesRes() {
+        var v2 = exp.v * exp.v, E = 0.5 * exp.m * v2;
+        return ['E<sub>c</sub> = ' + FRAC + ' × ' + num(exp.m) + ' × ' + num(exp.v) + '<sup>2</sup>', 'E<sub>c</sub> = ' + FRAC + ' × ' + num(exp.m) + ' × ' + num(v2), 'E<sub>c</sub> = <b>' + num(E) + ' J</b>'];
+      }
       function test(inp, final) {
         var k = inp.dataset.k, x = parse(inp.value), good = x != null && Math.abs(x - exp[k]) < 1e-9;
         ok[k] = good;
@@ -736,8 +814,7 @@
       function calcul() {
         if (resEl.dataset.done) return;
         resEl.dataset.done = '1';
-        var v2 = exp.v * exp.v, E = 0.5 * exp.m * v2;
-        var lignes = ['E<sub>c</sub> = ' + FRAC + ' × ' + num(exp.m) + ' × ' + num(exp.v) + '<sup>2</sup>', 'E<sub>c</sub> = ' + FRAC + ' × ' + num(exp.m) + ' × ' + num(v2), 'E<sub>c</sub> = <b>' + num(E) + ' J</b>'];
+        var lignes = lignesRes();
         lignes.forEach(function (l, i) { setTimeout(function () { resEl.insertAdjacentHTML('beforeend', '<p class="ft-l ft-l--res">' + l + '</p>'); if (i === lignes.length - 1) api.reussi(); }, 500 * (i + 1)); });
       }
       bottom.querySelectorAll('input').forEach(function (inp) {
@@ -747,29 +824,30 @@
       });
     }
     if (s.phase === 'roule') formule(VOITURE.v);
-    if (s.phase === 'freine') bottom.innerHTML = '<p class="vt-wait">La voiture va freiner…</p>';
+    if (s.phase === 'freine') { formule(0); bottom.classList.add('is-braking'); bottom.insertAdjacentHTML('beforeend', '<p class="vt-wait">Freinage en cours…</p>'); }
     if (s.phase === 'qcm') { v = 0; setSpeed(); stop.setAttribute('fill', '#FF4A3A'); qcm(bottom, s.question, function () { api.reussi(); }); }
     return {
-      start: function () { if (s.phase === 'freine') { bottom.innerHTML = '<p class="vt-wait">Freinage en cours…</p>'; braking = { t0: performance.now() }; } },
+      start: function () { if (s.phase === 'freine') braking = { t0: performance.now() }; },
       destroy: function () { cancelAnimationFrame(raf); }
     };
   }
 
   /* ================= Grand huit : énergie mécanique (leçon 7) ================= */
   function actHuit(host, s, api) {
-    host.innerHTML = '<div class="hu"><div class="hu-sim"></div><div class="hu-q" hidden></div></div>';
+    host.innerHTML = '<div class="hu"><div class="hu-sim"></div><div class="hu-q is-wait"></div></div>';
     var qbox = host.querySelector('.hu-q'), asked = false;
+    qcm(qbox, s.question, function () { api.reussi(); });
     var sim = Conservation.create(host.querySelector('.hu-sim'), {
       mode: 'lecon', lock: s.lock, revetements: s.revetements,
       onTick: function (st) {
         if (asked || api.phase() !== 'doing') return;
         var pret = s.mode === 'sans' ? st.passes >= 2 : (st.revetement !== 'aucun' && st.Em <= 0.6 * st.E0);
         if (!pret) return;
-        asked = true; qbox.hidden = false;
-        qcm(qbox, s.question, function () { api.reussi(); });
+        asked = true; qbox.classList.remove('is-wait');
         setTimeout(function () { qbox.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 50);
       }
     });
+    host.querySelector('.cs-side').appendChild(qbox);
     sim.open();
     return { destroy: function () { sim.destroy(); } };
   }
@@ -809,7 +887,7 @@
   var RET = { frise: retFrise };
 
   window.Activites = {
-    monter: function (host, s, api) { return ACT[s.type](host, s, api); },
+    monter: function (host, s, api) { MESURES = []; return ACT[s.type](host, s, api); },
     retenir: function (host, nom, bloc) { return RET[nom] ? RET[nom](host, bloc) : null; },
     mini: mini, fleche: fleche, lier: lier, frac: FRAC,
     has: has, relie: relie, match: match

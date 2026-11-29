@@ -277,7 +277,7 @@
     function updateButtons() {
       var b = host.querySelector('[data-a="go"]');
       if (!b) return;
-      var t = S.running ? 'Pause' : S.stopped ? 'L\'objet est arrêté : relâcher' : S.t > 0 ? 'Reprendre' : 'Lâcher';
+      var t = S.running ? 'Pause' : S.stopped ? 'Relâcher' : S.t > 0 ? 'Reprendre' : 'Lâcher';
       if (b.textContent !== t) b.textContent = t;
     }
     var uid = Math.random().toString(36).slice(2, 7);

@@ -12,6 +12,10 @@
 .lc-btn--soft { background: #F4F7FA; }
 .lc-btn--small { min-height: 34px; padding: 5px 14px; font-size: .85rem; margin-left: 6px; }
 .lc-btn[hidden] { display: none; }
+/* « Étape suivante » garde sa place même quand il n'est pas encore proposé : le bandeau ne change pas de taille */
+.lc-btn.lc-next[hidden] { display: inline-flex; visibility: hidden; }
+/* Élément déjà en place mais pas encore montré (question qui attend l'expérience, formule pendant le freinage) */
+.is-wait { visibility: hidden; pointer-events: none; }
 
 /* Leçon terminée : coche sur le bouton du menu */
 .mode-btn > .lesson-done {
@@ -80,10 +84,10 @@
 }
 
 /* ----- Fenêtres ----- */
-.lc-modal { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(20,32,48,.42); }
+.lc-modal { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: rgba(20,32,48,.42); }
 .lc-modal[hidden] { display: none; }
 .lc-card {
-  width: 100%; max-width: 580px; max-height: calc(100dvh - 32px); overflow: auto; padding: 20px 24px; border-radius: 24px;
+  width: 100%; max-width: 580px; max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); overflow: auto; padding: 20px 24px; border-radius: 24px;
   background: #fff; box-shadow: 0 24px 60px rgba(20,32,48,.35); animation: lc-in .3s cubic-bezier(.34,1.56,.64,1);
 }
 .lc-card--wide { max-width: 800px; }
@@ -144,7 +148,8 @@
 .mini-fork { display: inline-flex; flex-direction: column; gap: 2px; }
 
 /* ----- Scène du quotidien ----- */
-.sc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 8px; }
+.sc-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 16px; margin-bottom: 8px; }
+.sc-msg { display: flex; align-items: center; line-height: 1.35; }
 .sc-count { font-weight: 800; padding: 4px 12px; border-radius: 999px; background: #FFF4DC; }
 .sc-msg { font-weight: 700; color: var(--ink-soft); }
 .sc-msg.yes { color: #2E7E48; }
@@ -153,7 +158,7 @@
 .sc-item { cursor: pointer; outline: none; }
 .sc-item:hover svg, .sc-item:focus-visible svg { filter: drop-shadow(0 0 6px rgba(255,200,80,.9)); }
 .sc-ring { animation: pop2 .4s ease; transform-box: fill-box; transform-origin: center; }
-.sc-found { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; min-height: 34px; }
+.sc-found { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; margin-top: 8px; }
 .sc-chip, .tri-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 4px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px rgba(35,52,74,.15); font-size: .8rem; font-weight: 800; }
 .sc-chip__ico, .tri-chip__ico { width: 24px; height: 24px; overflow: visible; }
 
@@ -200,12 +205,12 @@
 .cv-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 18px; padding: 14px 6px; }
 .cv-slot { display: flex; flex-direction: column; gap: 4px; align-items: center; }
 .cv-slot__l { font-size: .8rem; font-weight: 800; color: var(--ink-soft); text-align: center; }
-.cv-slot__box { width: 196px; height: 62px; border-radius: 14px; border: 3px dashed #C3CFDC; display: grid; place-items: center; background: #F7FAFC; transition: border-color .15s; }
+.cv-slot__box { width: 156px; height: 62px; border-radius: 14px; border: 3px dashed #C3CFDC; display: grid; place-items: center; background: #F7FAFC; transition: border-color .15s; }
 .cv-slot.is-over .cv-slot__box { border-color: #E2A43E; background: #FFF4DC; }
 .cv-slot.is-full .cv-slot__box { border-style: solid; border-color: #8CC97A; background: #EEF8E9; }
 .cv-slot--in { justify-self: end; }
 .cv-outs { display: flex; flex-direction: column; gap: 10px; justify-self: start; }
-.cv-put, .cv-arrow { position: relative; display: inline-flex; align-items: center; width: 176px; height: 46px; }
+.cv-put, .cv-arrow { position: relative; display: inline-flex; align-items: center; width: 136px; height: 46px; }
 .cv-put svg, .cv-arrow svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .cv-put span, .cv-arrow span { position: relative; padding-left: 12px; font-size: .78rem; font-weight: 800; }
 .cv-arrow { cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
@@ -254,7 +259,7 @@
 .qcm__c.ok b { background: #4FAE6B; color: #fff; box-shadow: none; }
 .qcm__c.bad { border-color: #E9756B; background: #FDECEA; animation: shake2 .45s ease; }
 .qcm__c.is-chosen { border-color: #E2A43E; }
-.qcm__msg { min-height: 1.3em; margin: 10px 0 0; font-weight: 700; line-height: 1.45; color: #A0521D; }
+.qcm__msg { min-height: 1.3em; display: flex; flex-wrap: wrap; align-items: center; align-content: center; margin: 10px 0 0; font-weight: 700; line-height: 1.45; color: #A0521D; }
 .qcm__msg.ok { color: #1F6E40; }
 
 /* ----- Réglages communs (balles, conservation) ----- */
@@ -286,7 +291,7 @@
 .bl-tab th { text-align: left; padding: 7px 10px; font-size: .76rem; color: var(--ink-soft); background: #EAF0F5; }
 .bl-tab td { padding: 6px 10px; border-top: 1px dashed rgba(35,52,74,.12); }
 .bl-tab tbody tr:first-child td { background: #FFF8E6; }
-.bl-q[hidden] { display: none; }
+.bl-tab tr.is-empty td { color: transparent; }
 
 /* ----- Quel pied aura le plus mal ? ----- */
 .pf-formule { text-align: center; font-family: var(--font-display); font-weight: 600; font-size: 2rem; margin: 0 0 10px; }
@@ -319,8 +324,10 @@
 }
 .vt-kmh { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.1; }
 .vt-ms { font-weight: 800; font-size: .9rem; color: #C9D6E2; }
-.vt-bottom { margin-top: 12px; }
-.vt-wait { text-align: center; font-weight: 800; color: var(--ink-soft); }
+.vt-bottom { position: relative; margin-top: 12px; }
+.vt-bottom.is-braking .ft { visibility: hidden; }
+.vt-wait { position: absolute; left: 0; right: 0; top: 30%; margin: 0; text-align: center; font-weight: 800; color: var(--ink-soft); }
+.vt-bottom:not(.is-braking) .vt-wait { display: none; }
 .ft { max-width: 640px; margin: 0 auto; text-align: center; }
 .ft-l { margin: 8px 0; font-family: var(--font-display); font-weight: 600; font-size: 1.5rem; }
 .ft-l--res { animation: lc-in .4s ease; }
@@ -394,7 +401,7 @@
 .hu .cs-gauges, .hu .cs-ctl { box-shadow: none; border: 1px solid rgba(35,52,74,.08); }
 .hu .cs-stage { background: rgba(255,255,255,.96); border-radius: 18px; }
 .hu-q { margin-top: 12px; }
-.hu-q[hidden] { display: none; }
+
 
 /* ----- Frise du temps (À retenir) ----- */
 .fr { padding: 12px; border-radius: 16px; background: #F7FAFC; }
@@ -433,8 +440,6 @@
 .is-phone .sc, .is-phone .tri, .is-phone .cv, .is-phone .qx, .is-phone .bl, .is-phone .pf, .is-phone .vt, .is-phone .hu { padding: 10px; border-radius: 16px; }
 .is-phone .lc-card { padding: 16px; }
 .is-phone .formule { font-size: 1.35rem; }
-.is-phone .cv-row { grid-template-columns: 1fr; }
-.is-phone .cv-slot--in, .is-phone .cv-outs { justify-self: center; }
 .is-phone .pf-formule { font-size: 1.5rem; }
 .is-phone .pf-row { gap: 6px; }
 .is-phone .pf-t { font-size: .76rem; }
@@ -464,11 +469,9 @@
 .is-phone .sc-svg { max-height: none; }
 .is-phone .tri-tray { gap: 6px; }
 .is-phone .tri-bac__body { min-height: 64px; }
-.is-phone .cv-slot__box { width: 186px; }
-.is-phone .cv-pal { gap: 6px; padding: 8px 4px; }
 .is-phone .lc-chaine { margin: 0 6px 6px; }
-.is-phone .lc-modal { padding: 8px; }
-.is-phone .lc-card { max-height: calc(100dvh - 16px); }
+.is-phone .lc-modal { padding: calc(8px + env(safe-area-inset-top, 0px)) 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
+.is-phone .lc-card { max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
 .is-phone .mini-p { min-width: 70px; min-height: 58px; padding: 4px 8px; font-size: .68rem; }
 .is-phone .mini-p__ico { width: 26px; height: 26px; }
 
@@ -476,3 +479,139 @@
   .fx--lum, .fx--th path, .fx--meca, .fx--ele, .fx--chi circle, .vt.is-moving .vt-car, .fr-re.is-pulse .fr-j b { animation: none; }
 }
 .is-phone .cs-read { top: auto; bottom: 4px; }
+
+/* ===== Téléphone : un tri tient entièrement dans l'écran (aucun défilement, sinon on ne peut pas glisser jusqu'aux cases) ===== */
+.is-phone .lc-work--tri { display: flex; overflow: hidden; padding-bottom: 6px; }
+.is-phone .lc-work--tri .tri { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; padding: 8px; }
+.is-phone .tri-rappel { flex: none; margin-bottom: 6px; padding: 6px 10px; font-size: .78rem; }
+.is-phone .tri-tray { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.is-phone .tri-card { width: auto; min-height: 0; height: 64px; padding: 3px 2px; gap: 1px; border-radius: 10px; font-size: .58rem; line-height: 1.05; }
+.is-phone .tri-card__ico { width: 30px; height: 30px; }
+.is-phone .tri-card__n { top: -5px; right: -4px; min-width: 16px; height: 16px; font-size: .6rem; }
+.is-phone .tri-msg { flex: none; margin: 4px 0; font-size: .78rem; }
+.is-phone .tri-bacs { flex: 1; min-height: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 6px; }
+.is-phone .tri-bac { display: flex; flex-direction: column; min-height: 0; border-width: 2px; border-radius: 12px; }
+.is-phone .tri-bac__head { padding: 3px 8px; }
+.is-phone .tri-bac__head b { font-size: .8rem; }
+.is-phone .tri-bac__head small { display: none; }
+.is-phone .tri-bac__body { flex: 1; min-height: 0; overflow: hidden; padding: 4px; gap: 3px; }
+.is-phone .tri-chip { padding: 2px; }
+.is-phone .tri-chip__nom { display: none; }
+.is-phone .tri-chip__ico { width: 26px; height: 26px; }
+.is-phone .tri-count { flex: none; margin: 4px 0 0; font-size: .8rem; }
+
+/* ===== Téléphone : la chaîne du convertisseur reste horizontale (énergie consommée → appareil → énergie produite),
+   en plus petit, et toute l'activité tient dans l'écran : on peut glisser une flèche jusqu'à n'importe quelle case ===== */
+.is-phone .cv { padding: 8px 6px; }
+.is-phone .cv-row { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 4px; padding: 4px 0; }
+.is-phone .cv-slot__l { font-size: .6rem; line-height: 1.1; }
+.is-phone .cv-slot__box { width: 104px; height: 42px; border-width: 2px; border-radius: 10px; }
+.is-phone .cv-put, .is-phone .cv-arrow { width: 100px; height: 30px; }
+.is-phone .cv-put span, .is-phone .cv-arrow span { padding-left: 6px; font-size: .5rem; white-space: nowrap; }
+.is-phone .cv-outs { gap: 6px; }
+.is-phone .cv-dev { padding: 16px 2px 0; gap: 32px; }
+.is-phone .cv-oval { width: 108px; height: 80px; padding: 0 8px; border-width: 2px; }
+.is-phone .cv-oval__ico { width: 36px; height: 36px; }
+.is-phone .cv-oval b { font-size: .62rem; }
+.is-phone .cv-fx { top: 56px; width: 150px; height: 150px; }
+.is-phone .cv-switch { padding: 4px 10px 4px 4px; font-size: .78rem; gap: 6px; }
+.is-phone .cv-switch i { width: 34px; height: 20px; }
+.is-phone .cv-switch i::after { width: 14px; height: 14px; }
+.is-phone .cv-switch[aria-pressed="true"] i::after { transform: translateX(14px); }
+.is-phone .cv-msg { margin: 4px 0 8px; font-size: .8rem; }
+.is-phone .cv-pal { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; gap: 6px 4px; padding: 8px 4px; }
+
+/* Tableau des lancers : chaque ligne garde la même hauteur, quel que soit son texte */
+.bl-tab { table-layout: fixed; }
+.bl-tab td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 30px; }
+.is-phone .bl-tab th:nth-child(1), .is-phone .bl-tab td:nth-child(1) { width: 32%; }
+.is-phone .bl-tab td { font-size: .7rem; height: 28px; }
+/* Grand huit (leçon) : la question se range dans la colonne des jauges */
+.hu .cs-side .hu-q { margin: 0; padding: 12px; border-radius: 18px; background: rgba(255,255,255,.96); border: 1px solid rgba(35,52,74,.08); }
+/* La piste se colle exactement à sa place de départ (elle ne remonte pas en se collant) */
+.hu .cs-stage { top: 14px; }
+.is-phone .hu .cs-stage { top: 10px; }
+
+/* ===== Tri : l'activité remplit exactement l'écran (jamais de défilement : on doit pouvoir glisser jusqu'à chaque case) ===== */
+.lc-work--tri { display: flex; overflow: hidden; padding-bottom: 10px; }
+.lc-work--tri .tri { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; }
+.tri-rappel, .tri-msg, .tri-count { flex: none; }
+.tri-tray { flex: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
+.tri-card { width: auto; min-height: 84px; }
+.tri-bacs { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
+.tri-bac { display: flex; flex-direction: column; min-height: 0; }
+.tri-bac__head { flex: none; }
+.tri-bac__body { flex: 1; min-height: 0; overflow: hidden; }
+/* Peu de place : les éléments rangés ne montrent que leur icône (leur nom reste en bulle) */
+.tri--compact .tri-chip { padding: 2px; }
+.tri--compact .tri-chip__nom { display: none; }
+.tri--compact .tri-chip__ico { width: 28px; height: 28px; }
+
+/* ===== Téléphone tourné (écran peu haut) : disposition « ordinateur », en plus compact ===== */
+.is-short .lc-head { margin: 4px 8px 4px; padding: 4px 10px; gap: 4px 10px; }
+.is-short .lc-kicker { display: none; }
+.is-short .lc-title { font-size: 1rem; }
+.is-short .lc-goal { font-size: .82rem; }
+.is-short .lc-step { height: 28px; }
+.is-short .lc-redo { width: 30px; height: 30px; }
+.is-short .lc-next { min-height: 32px; padding: 4px 14px; }
+.is-short .lc-work { padding: 0 8px 8px; }
+.is-short .ch-bar { margin: 4px 8px 6px; padding: 4px 10px; }
+.is-short .ch-bar__title { font-size: 1.05rem; }
+.is-short .ch-bar__info { display: none; }
+.is-short .ch-stage { margin: 0 8px 8px; }
+.is-short .lc-chaine { margin: 0 8px 8px; }
+.is-short .lc-modal { padding: 8px; }
+.is-short .lc-card { max-height: calc(100dvh - 16px); padding: 14px 18px; }
+/* Labo de conservation : piste et jauges côte à côte */
+.is-short .cs-host { margin: 0 8px 8px; }
+.is-short .cs { grid-template-columns: minmax(0, 1fr) 290px; }
+.is-short .cs-run { padding: 4px; }
+.is-short .cs-run .cs-btn { min-height: 34px; min-width: 120px; }
+.is-short .cs-g__bar { height: 90px; width: 30px; }
+.is-short .cs-g__nom small { display: none; }
+/* Scène et tris */
+.is-short .sc-svg { max-height: none; }
+.is-short .tri-card { min-height: 0; height: 66px; font-size: .64rem; }
+.is-short .tri-card__ico { width: 32px; height: 32px; }
+.is-short .tri-bac__head small { display: none; }
+.is-short .tri-bac__head { padding: 3px 10px; }
+/* Convertisseur : chaîne horizontale resserrée et flèches sur une ligne, sans défilement */
+.is-short .cv { padding: 8px; }
+.is-short .cv-row { gap: 10px; padding: 0; }
+.is-short .cv-dev { padding: 14px 6px 0; gap: 26px; }
+.is-short .cv-oval { width: 150px; height: 96px; }
+.is-short .cv-oval__ico { width: 44px; height: 44px; }
+.is-short .cv-oval b { font-size: .74rem; }
+.is-short .cv-fx { top: 62px; width: 170px; height: 170px; }
+.is-short .cv-slot__box { width: 150px; height: 44px; }
+.is-short .cv-put, .is-short .cv-arrow { width: 140px; height: 36px; }
+.is-short .cv-put span, .is-short .cv-arrow span { font-size: .62rem; padding-left: 8px; }
+.is-short .cv-msg { margin: 2px 0 6px; font-size: .82rem; }
+.is-short .cv-pal { padding: 6px; gap: 6px; }
+/* Paysage : vignettes sur une ligne, rappel sur une ligne, six flèches sur une ligne */
+.is-short .tri { padding: 8px; }
+.is-short .tri-rappel { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-bottom: 6px; padding: 4px 10px; font-size: .74rem; }
+.is-short .tri-tray { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 5px; }
+.is-short .tri-card { height: 58px; padding: 3px 2px; gap: 1px; border-radius: 10px; font-size: .56rem; line-height: 1.05; }
+.is-short .tri-card__ico { width: 28px; height: 28px; }
+.is-short .tri-msg { margin: 4px 0; font-size: .8rem; }
+.is-short .tri-count { margin: 2px 0 0; font-size: .78rem; }
+.is-short .tri-bacs { gap: 6px; }
+.is-short .cv-pal { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); justify-items: center; }
+.is-short .cv-arrow { width: 118px; height: 32px; }
+.is-short .cv-arrow span { font-size: .52rem; padding-left: 6px; white-space: nowrap; }
+.is-short .cv-oval { width: 136px; height: 86px; }
+.is-short .cv-dev { padding: 10px 6px 0; gap: 22px; }
+.is-short .cv-fx { top: 53px; width: 150px; height: 150px; }
+/* Paysage : les flèches du convertisseur passent dans une colonne à droite de la chaîne (gain de hauteur) */
+.is-short .cv { display: grid; grid-template-columns: minmax(0, 1fr) 250px; column-gap: 10px; align-items: center; }
+.is-short .cv-row { grid-column: 1; grid-row: 1; }
+.is-short .cv-msg { grid-column: 1; grid-row: 2; margin: 2px 0 0; }
+.is-short .cv-pal { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; gap: 8px 6px; }
+.is-short .cv-slot__box { width: 128px; }
+.is-short .cv-put { width: 118px; height: 32px; }
+.is-short .cv-put span { font-size: .52rem; padding-left: 6px; white-space: nowrap; }
+.is-short .cv-oval { height: 80px; width: 128px; }
+.is-short .cv-dev { padding: 8px 4px 0; gap: 18px; }
+.is-short .cv-fx { top: 48px; }

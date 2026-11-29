@@ -53,6 +53,8 @@ window.Lecons = (function () {
       phase: function () { return phase; }
     };
     act = Activites.monter(host, s, api) || {};
+    // Étape qui contient un labo : on peut proposer de tourner le téléphone (une fois par leçon)
+    if (s.type === 'chaine' || s.type === 'huit') App.proposerRotation('lecon-' + cur.id); else App.cacherConseil();
   }
   function showStep() {
     var s = step();

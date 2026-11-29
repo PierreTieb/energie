@@ -116,12 +116,13 @@
           { id: 'centrale', nom: 'Centrale nucléaire', ok: ['pas'], non: { source: 'La centrale a besoin d\'uranium pour fonctionner.' } },
           { id: 'photovoltaique', nom: 'Panneau solaire', ok: ['pas'], non: { source: 'Le panneau solaire a besoin de la lumière du Soleil.' } }
         ] },
-      { titre: 'Ce que fournit chaque source', type: 'chaine', place: 260, zoom: 0.9,
+      { titre: 'Ce que fournit chaque source', type: 'chaine', place: 180, zoom: 0.9,
         consigne: '<p>Chaque source fournit une forme d\'énergie. Dans ce labo, les sources sont déjà posées les unes au-dessus des autres.</p>' +
           '<p>Glisse une <b>flèche</b> à la sortie de chaque source : celle de l\'énergie qu\'elle fournit. Quand c\'est juste, la source et sa flèche deviennent <b class="ok-word">vertes</b>.</p>',
         tache: 'Accroche à chaque source la flèche de l\'énergie qu\'elle fournit.',
         sources: [], convs: [], formes: TOUTES,
-        preset: SOURCES_LABO.map(function (id, i) { return { kind: 'source', ref: id, x: 0, y: i * 128, locked: true }; }),
+        // Deux colonnes de quatre sources, avec la place d'une flèche à droite de chacune
+        preset: SOURCES_LABO.map(function (id, i) { return { kind: 'source', ref: id, x: i < 4 ? 0 : 330, y: (i % 4) * 128, locked: true }; }),
         verifier: function (p) { return sourcesReliees(p) === SOURCES_LABO.length; },
         progres: function (p) { return '<b>' + sourcesReliees(p) + '</b> / ' + SOURCES_LABO.length + ' sources reliées'; } },
       { titre: 'Renouvelable ou non ?', type: 'tri', large: true,
