@@ -338,7 +338,7 @@ html[data-ambiance="orage"] .sky__flash { animation: flash 7s infinite; }
    avec la couleur du ciel de l'écran : les boutons du haut restent en dessous, donc touchables. */
 .safe-top {
   position: fixed; left: 0; right: 0; top: 0; z-index: 38; pointer-events: none;
-  height: env(safe-area-inset-top, 0px);
+  height: max(0px, calc(env(safe-area-inset-top, 0px) - 12px));
   background: color-mix(in srgb, var(--sky-top) 72%, transparent);
   -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3);
 }

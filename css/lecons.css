@@ -137,7 +137,7 @@
 /* Flèches et petites chaînes */
 .mini-fl { position: relative; flex: none; display: inline-flex; align-items: center; height: 46px; }
 .mini-fl svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.mini-fl span { position: relative; padding-left: 10px; font-size: .74rem; font-weight: 800; white-space: nowrap; }
+.mini-fl span { position: relative; flex: 1; text-align: center; padding: 0 24px 0 6px; font-size: .74rem; font-weight: 800; white-space: nowrap; }
 .mini { position: relative; display: flex; flex-wrap: wrap; align-items: center; row-gap: 24px; margin: 8px 0 8px 14px; }
 .mini-link { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
 .mini-link path { fill: none; stroke: #7D8896; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -212,7 +212,7 @@
 .cv-outs { display: flex; flex-direction: column; gap: 10px; justify-self: start; }
 .cv-put, .cv-arrow { position: relative; display: inline-flex; align-items: center; width: 136px; height: 46px; }
 .cv-put svg, .cv-arrow svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.cv-put span, .cv-arrow span { position: relative; padding-left: 12px; font-size: .78rem; font-weight: 800; }
+.cv-put span, .cv-arrow span { position: relative; flex: 1; text-align: center; padding: 0 24px 0 4px; font-size: .78rem; font-weight: 800; white-space: nowrap; }
 .cv-arrow { cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
 .cv-arrow.is-picked { filter: drop-shadow(0 0 6px #E2A43E); }
 .cv-arrow.is-dragged { opacity: .35; }
@@ -507,7 +507,7 @@
 .is-phone .cv-slot__l { font-size: .6rem; line-height: 1.1; }
 .is-phone .cv-slot__box { width: 104px; height: 42px; border-width: 2px; border-radius: 10px; }
 .is-phone .cv-put, .is-phone .cv-arrow { width: 100px; height: 30px; }
-.is-phone .cv-put span, .is-phone .cv-arrow span { padding-left: 6px; font-size: .5rem; white-space: nowrap; }
+.is-phone .cv-put span, .is-phone .cv-arrow span { padding: 0 18px 0 2px; font-size: .62rem; white-space: nowrap; }
 .is-phone .cv-outs { gap: 6px; }
 .is-phone .cv-dev { padding: 16px 2px 0; gap: 32px; }
 .is-phone .cv-oval { width: 108px; height: 80px; padding: 0 8px; border-width: 2px; }
@@ -586,7 +586,7 @@
 .is-short .cv-fx { top: 62px; width: 170px; height: 170px; }
 .is-short .cv-slot__box { width: 150px; height: 44px; }
 .is-short .cv-put, .is-short .cv-arrow { width: 140px; height: 36px; }
-.is-short .cv-put span, .is-short .cv-arrow span { font-size: .62rem; padding-left: 8px; }
+.is-short .cv-put span, .is-short .cv-arrow span { font-size: .62rem; padding: 0 21px 0 2px; }
 .is-short .cv-msg { margin: 2px 0 6px; font-size: .82rem; }
 .is-short .cv-pal { padding: 6px; gap: 6px; }
 /* Paysage : vignettes sur une ligne, rappel sur une ligne, six flèches sur une ligne */
@@ -600,7 +600,7 @@
 .is-short .tri-bacs { gap: 6px; }
 .is-short .cv-pal { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); justify-items: center; }
 .is-short .cv-arrow { width: 118px; height: 32px; }
-.is-short .cv-arrow span { font-size: .52rem; padding-left: 6px; white-space: nowrap; }
+.is-short .cv-arrow span { font-size: .56rem; padding: 0 21px 0 2px; white-space: nowrap; }
 .is-short .cv-oval { width: 136px; height: 86px; }
 .is-short .cv-dev { padding: 10px 6px 0; gap: 22px; }
 .is-short .cv-fx { top: 53px; width: 150px; height: 150px; }
@@ -611,7 +611,7 @@
 .is-short .cv-pal { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; gap: 8px 6px; }
 .is-short .cv-slot__box { width: 128px; }
 .is-short .cv-put { width: 118px; height: 32px; }
-.is-short .cv-put span { font-size: .52rem; padding-left: 6px; white-space: nowrap; }
+.is-short .cv-put span { font-size: .56rem; padding: 0 21px 0 2px; white-space: nowrap; }
 .is-short .cv-oval { height: 80px; width: 128px; }
 .is-short .cv-dev { padding: 8px 4px 0; gap: 18px; }
 .is-short .cv-fx { top: 48px; }

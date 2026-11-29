@@ -20,7 +20,7 @@
   }
   function arrowSvg(f, w) {
     w = w || 112;
-    return '<svg class="fl-mini" viewBox="0 0 ' + w + ' 46" aria-hidden="true"><g filter="url(#pastel)"><path d="' + Chaine.arrowPath(w) + '" fill="' + F[f].fill + '" stroke="' + F[f].stroke + '" stroke-width="2.2" stroke-linejoin="round"/></g></svg>';
+    return '<svg class="fl-mini" viewBox="0 0 ' + w + ' 46" preserveAspectRatio="none" aria-hidden="true"><g filter="url(#pastel)"><path d="' + Chaine.arrowPath(w) + '" fill="' + F[f].fill + '" stroke="' + F[f].stroke + '" stroke-width="2.2" stroke-linejoin="round"/></g></svg>';
   }
   // Longueur d'une flèche pour que son nom (« Énergie … ») tienne dedans
   function largeur(label) { return Math.max(120, Math.round(label.replace(/<[^>]+>/g, '').length * 7 + 46)); }

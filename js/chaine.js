@@ -537,7 +537,7 @@
           else {
             var f = FORMES[x];
             it = el('div', 'pal-item pal-item--fleche',
-              '<svg viewBox="0 0 ' + PAL_ARROW + ' 46" aria-hidden="true"><g filter="url(#pastel)"><path d="' + arrowPath(PAL_ARROW) + '" fill="' + f.fill + '" stroke="' + f.stroke + '" stroke-width="2.2" stroke-linejoin="round"/></g></svg>' +
+              '<svg viewBox="0 0 ' + PAL_ARROW + ' 46" preserveAspectRatio="none" aria-hidden="true"><g filter="url(#pastel)"><path d="' + arrowPath(PAL_ARROW) + '" fill="' + f.fill + '" stroke="' + f.stroke + '" stroke-width="2.2" stroke-linejoin="round"/></g></svg>' +
               '<span class="pal-item__label" style="color:' + f.ink + '">' + f.abr + '</span>');
             x = { id: x };
           }

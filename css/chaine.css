@@ -23,7 +23,7 @@ html.is-full, html.is-full body { overflow: hidden; height: 100%; }
   position: fixed; inset: 0; max-width: none; margin: 0;
   /* Sous l'heure et la batterie du téléphone : on descend de la hauteur de cette zone, avec un minimum,
      car la barre repliée du navigateur capte les touchers tout en haut (comme dans Réalité augmentée) */
-  padding: max(6px, env(safe-area-inset-top, 0px)) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  padding: max(10px, calc(env(safe-area-inset-top, 0px) + 8px)) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   flex-direction: column;
 }
 .screen--full.active { display: flex; }
