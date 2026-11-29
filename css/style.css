@@ -47,7 +47,7 @@ html {
               --stars var(--ambiance-speed), --clouds var(--ambiance-speed), --snow var(--ambiance-speed);
 }
 
-/* ===== Ambiances (à associer aux modules plus tard) ===== */
+/* ===== Ambiances (le fond de chaque écran est choisi dans js/app.js) ===== */
 html[data-ambiance="jour"] { /* valeurs initiales ci-dessus */ }
 html[data-ambiance="aube"] {
   --sky-top: #6C7DC4; --sky-mid: #E6A8BE; --sky-low: #FFE3C9;
@@ -152,7 +152,8 @@ html[data-ambiance="orage"] .sky__flash { animation: flash 7s infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .turbine__rotor, .sky__clouds, .sky__snow, .sky__stars, .sky__flash { animation: none !important; }
+  .turbine__rotor, .sky__clouds, .sky__snow, .sky__stars, .sky__flash,
+  .mode-btn--orage::before, .mode-btn__bolt, .mode-btn--hiver::before, .heat-waves { animation: none !important; }
   html { --ambiance-speed: 0s; }
 }
 
@@ -222,7 +223,7 @@ html[data-ambiance="orage"] .sky__flash { animation: flash 7s infinite; }
     radial-gradient(ellipse 160px 5px at 55% 22%, rgba(255,255,255,.35), transparent 70%);
 }
 
-/* Mode histoire : plein jour, soleil tout juste visible au sommet, surtout son halo */
+/* Bac à sable : plein jour, soleil tout juste visible au sommet, surtout son halo */
 .mode-btn--jour {
   --c-dark: #3C76B6; --c-text: #0F3360;
   background:
@@ -246,30 +247,91 @@ html[data-ambiance="orage"] .sky__flash { animation: flash 7s infinite; }
 .mode-btn__moon { position: absolute; z-index: 1; right: 8px; top: 6px; width: 30px; height: 30px; }
 .mode-btn--nuit .mode-btn__ico { top: auto; bottom: 14px; transform: none; }
 
-/* Progression (Histoire) et record (Challenge) */
+/* Mode histoire : l'orage, nuages sombres et éclairs (pas de pluie) */
+.mode-btn--orage {
+  --c-dark: #262D33; --c-text: #F3F6F9; --c-inset: rgba(255,255,255,.18); --c-shine: rgba(255,255,255,.18);
+  background:
+    radial-gradient(ellipse 40% 38% at 14% -4%, rgba(38,44,51,.95), transparent 70%),
+    radial-gradient(ellipse 34% 32% at 50% 0%, rgba(54,61,69,.9), transparent 70%),
+    radial-gradient(ellipse 42% 40% at 88% -6%, rgba(34,40,46,.95), transparent 70%),
+    radial-gradient(ellipse 55% 26% at 36% 34%, rgba(92,100,109,.55), transparent 70%),
+    radial-gradient(ellipse 50% 22% at 78% 40%, rgba(84,92,101,.5), transparent 70%),
+    linear-gradient(180deg, #56606A 0%, #6D7882 55%, #8A949C 100%);
+}
+/* L'éclair illumine le bouton de temps en temps */
+.mode-btn--orage::before {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse 75% 110% at calc(100% - 26px) 0%, rgba(255,255,255,.8), rgba(255,255,255,.18) 60%, transparent 85%);
+  animation: flash 6s 1.5s infinite;
+}
+.mode-btn__bolt { position: absolute; z-index: 1; right: 10px; top: 5px; width: 28px; height: 28px; opacity: .6; animation: bolt 6s 1.5s infinite; }
+@keyframes bolt { 0%, 88%, 100% { opacity: .6; } 89%, 91.5% { opacity: 1; } 90% { opacity: .75; } }
+.mode-btn--orage .mode-btn__ico { top: auto; bottom: 12px; transform: none; }
+
+/* Chaîne d'énergie : l'hiver, ciel pâle, neige qui tombe, congères */
+.mode-btn--hiver {
+  --c-dark: #7E9CBA; --c-text: #1C3A5C;
+  background:
+    radial-gradient(circle at 74% -14px, rgba(255,255,255,.95) 0 16px, rgba(255,255,255,.4) 46px, transparent 130px),
+    linear-gradient(180deg, #B4CCE3 0%, #D3E2F0 52%, #EDF4FA 100%);
+}
+.mode-btn--hiver::before {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    radial-gradient(2.2px 2.2px at 20px 18px, #fff 50%, transparent 60%),
+    radial-gradient(1.6px 1.6px at 74px 52px, rgba(255,255,255,.9) 50%, transparent 60%),
+    radial-gradient(2.6px 2.6px at 104px 10px, #fff 50%, transparent 60%),
+    radial-gradient(1.4px 1.4px at 48px 76px, rgba(255,255,255,.85) 50%, transparent 60%);
+  background-size: 130px 96px;
+  animation: btn-snow 8s linear infinite;
+}
+@keyframes btn-snow { to { background-position: 26px 96px; } }
+
+/* Conservation de l'énergie : la canicule, soleil écrasant, air qui ondule */
+.mode-btn--canicule {
+  --c-dark: #BF6E26; --c-text: #4E2504;
+  background:
+    radial-gradient(circle at 64% -16px, #FFFFF0 0 26px, #FFF2A8 34px, rgba(255,226,120,.9) 42px, rgba(255,205,95,.5) 70px, rgba(255,190,80,.18) 130px, transparent 230px),
+    linear-gradient(180deg, #FFD67E 0%, #FFC46A 45%, #F9AE58 80%, #F09D4E 100%);
+}
+.mode-btn--canicule::before {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: repeating-conic-gradient(from 93deg at 64% -16px, rgba(255,250,215,.5) 0deg 4deg, transparent 4deg 12deg);
+  -webkit-mask-image: radial-gradient(circle at 64% -16px, transparent 0 40px, #000 50px, transparent 170px);
+          mask-image: radial-gradient(circle at 64% -16px, transparent 0 40px, #000 50px, transparent 170px);
+}
+.mode-btn--canicule .heat-waves { animation: shimmer 2.6s ease-in-out infinite; }
+@keyframes shimmer { 50% { transform: translate(6px, -3px); opacity: .2; } }
+
+/* Leçons : chaque bouton reçoit sa teinte (aube → jour → crépuscule) depuis js/app.js,
+   et le soleil suit un arc d'une leçon à l'autre. */
+.lesson-list { display: flex; flex-direction: column; gap: 14px; }
+.lesson-list .mode-list { gap: 16px; }
+.lesson-level {
+  font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; margin: 12px 4px 0; color: var(--title);
+  text-shadow: 0 2px 8px var(--title-shadow), 0 1px 0 var(--title-shadow);
+}
+.lesson-level:first-child { margin-top: 0; }
+.mode-btn--lecon {
+  min-height: 92px; padding: 16px 20px 16px 80px;
+  background:
+    radial-gradient(circle at var(--sx) var(--sy), var(--sun) 0 14px, var(--glow-a) 24px, var(--glow-b) 60px, transparent 150px),
+    linear-gradient(180deg, var(--b1) 0%, var(--b2) 52%, var(--b3) 100%);
+}
+.mode-btn > .mode-btn__num {
+  position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+  width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; color: var(--c-text);
+  background: rgba(255,255,255,.72); box-shadow: 0 2px 0 rgba(0,0,0,.1), inset 0 2px 0 rgba(255,255,255,.8);
+}
+
+/* Progression et record (pour plus tard) */
 .mode-btn__progress { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; font-size: .78rem; font-weight: 800; margin-top: 2px; }
 .mode-btn__bar { width: clamp(70px, 26vw, 120px); height: 9px; border-radius: 999px; background: rgba(255,255,255,.55); overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,.15); }
 .mode-btn__bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7A9A2E, #5E7F1E); }
 .mode-btn__best { white-space: nowrap; font-size: .78rem; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: rgba(255,255,255,.55); }
 .mode-btn--nuit .mode-btn__best { background: rgba(255,255,255,.14); }
 .mode-btn [hidden] { display: none; }
-
-/* ===== Aperçu provisoire des ambiances ===== */
-.demo {
-  margin: 30px auto 0; padding: 12px 14px 10px; border-radius: 20px;
-  background: rgba(255,255,255,.72); box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-}
-.demo__title { margin: 0 0 8px; font-weight: 800; text-align: center; }
-.demo__title small { font-weight: 700; color: var(--ink-soft); }
-.demo__chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.demo__chip {
-  font: inherit; font-weight: 800; font-size: .88rem; cursor: pointer; min-height: 38px; padding: 6px 14px;
-  border-radius: 999px; border: 2px solid rgba(35,52,74,.2); background: rgba(255,255,255,.8); color: var(--ink);
-}
-.demo__chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
-.demo__toggle { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; font-size: .88rem; font-weight: 700; min-height: 36px; cursor: pointer; }
-.demo__toggle input { width: 20px; height: 20px; accent-color: var(--ink); }
 
 /* ===== Message court ===== */
 .toast {

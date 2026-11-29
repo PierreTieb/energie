@@ -1,4 +1,4 @@
-/* ===== Leçons + Chaîne d'énergie ===== */
+/* ===== Écrans secondaires + Chaîne d'énergie ===== */
 
 /* ----- En-tête des écrans secondaires ----- */
 .screen-head { display: flex; align-items: center; gap: 12px; margin: 14px 0 22px; }
@@ -16,23 +16,6 @@
 .back-btn:active { transform: translateY(2px); }
 .back-btn svg { width: 24px; height: 24px; }
 .back-btn--small { width: 40px; height: 40px; box-shadow: 0 2px 0 rgba(35,52,74,.22); }
-
-/* ----- Bouton « Printemps » ----- */
-.mode-btn--printemps {
-  --c-dark: #6FA35A; --c-text: #24452A;
-  padding-right: 168px; padding-bottom: 34px; min-height: 128px;
-  background:
-    radial-gradient(circle at calc(100% - 38px) 30px, #FFFBE0 0 12px, #FFE27A 17px, #FFD45C 19px, rgba(255,220,110,.55) 23px, rgba(255,228,140,.22) 56px, rgba(255,228,140,0) 120px),
-    linear-gradient(180deg, #CFEBFF 0%, #E3F4FF 46%, #EEF8E4 78%, #D6EFC2 100%);
-}
-/* Rayons du soleil */
-.mode-btn--printemps::before {
-  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background: repeating-conic-gradient(from 4deg at calc(100% - 38px) 30px, rgba(255,214,90,.55) 0deg 5deg, transparent 5deg 20deg);
-  -webkit-mask-image: radial-gradient(circle at calc(100% - 38px) 30px, transparent 0 23px, #000 25px, #000 34px, transparent 46px);
-          mask-image: radial-gradient(circle at calc(100% - 38px) 30px, transparent 0 23px, #000 25px, #000 34px, transparent 46px);
-}
-.mode-btn--printemps .mode-btn__ico { right: 92px; top: 44%; }
 
 /* ===== Écran plein cadre : l'espace de travail ===== */
 html.is-full, html.is-full body { overflow: hidden; height: 100%; }
@@ -169,7 +152,7 @@ html.is-full, html.is-full body { overflow: hidden; height: 100%; }
 .ch-stage { --pal-w: 408px; }
 .ch-palette {
   position: absolute; top: 0; right: 0; bottom: 0; width: var(--pal-w); z-index: 5;
-  display: grid; grid-template-columns: 112px 1fr 118px; gap: 6px; padding: 10px 8px 0;
+  display: grid; grid-template-columns: var(--cols, 112px 140px 172px); gap: 6px; padding: 10px 8px 0;
   background: rgba(255,255,255,.95); border-left: 2px solid rgba(35,52,74,.08);
   box-shadow: -6px 0 18px rgba(20,40,60,.08);
 }
@@ -202,9 +185,9 @@ html.is-full, html.is-full body { overflow: hidden; height: 100%; }
   background: #fff; border: 2.5px solid #A9B7C6; box-shadow: 0 3px 0 rgba(35,52,74,.1);
 }
 .pal-item--conv .q-btn { top: -6px; right: -14px; width: 19px; height: 19px; font-size: .72rem; }
-.pal-item--fleche { width: 112px; height: 46px; }
-.pal-item--fleche svg { position: absolute; inset: 0; width: 112px; height: 46px; overflow: visible; filter: drop-shadow(0 2px 2px rgba(20,40,60,.12)); }
-.pal-item__label { position: relative; margin-right: 22px; font-size: .74rem; font-weight: 800; }
+.pal-item--fleche { width: 164px; height: 46px; }
+.pal-item--fleche svg { position: absolute; inset: 0; width: 164px; height: 46px; overflow: visible; filter: drop-shadow(0 2px 2px rgba(20,40,60,.12)); }
+.pal-item__label { position: relative; margin-right: 26px; font-size: .72rem; font-weight: 800; white-space: nowrap; }
 
 /* Zone de retrait (pendant un glisser au-dessus du menu) */
 .pal-trash {
@@ -234,3 +217,34 @@ html.is-full, html.is-full body { overflow: hidden; height: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .piece__in.shake, .piece__in.pop, .ch-marker { animation: none; }
 }
+
+/* ===== Labo dans un écran de bac à sable ===== */
+.ch-host { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.pal-tabs { display: none; }
+
+/* ===== Téléphone : le menu passe en bas, une colonne à la fois (onglets), qui défile à l'horizontale ===== */
+.ch-stage--phone { --pal-h: 168px; }
+.ch-stage--phone .ch-palette {
+  top: auto; left: 0; right: 0; bottom: 0; width: auto; height: var(--pal-h);
+  display: flex; flex-direction: column; padding: 6px 6px 0; border-left: none; border-top: 2px solid rgba(35,52,74,.08);
+  box-shadow: 0 -6px 18px rgba(20,40,60,.08);
+}
+.ch-stage--phone .pal-tabs { display: flex; gap: 4px; flex: none; margin-bottom: 6px; }
+.pal-tab {
+  flex: 1; min-height: 34px; padding: 4px 6px; border-radius: 10px; border: none; cursor: pointer;
+  font: inherit; font-family: var(--font-display); font-weight: 600; font-size: .86rem; color: var(--ink); background: rgba(35,52,74,.06);
+}
+.pal-tab[aria-selected="true"] { background: #FFE7A6; color: #4E2504; box-shadow: inset 0 0 0 2px #E2A43E; }
+.ch-stage--phone .pal-col { display: none; flex: 1; min-height: 0; }
+.ch-stage--phone .ch-palette[data-tab="source"] .pal-col[data-col="source"],
+.ch-stage--phone .ch-palette[data-tab="conv"] .pal-col[data-col="conv"],
+.ch-stage--phone .ch-palette[data-tab="fleche"] .pal-col[data-col="fleche"] { display: flex; }
+.ch-stage--phone .pal-col__title { display: none; }
+.ch-stage--phone .pal-col__list {
+  flex-direction: row; align-items: center; overflow-x: auto; overflow-y: hidden; padding: 4px 6px 10px;
+  touch-action: pan-x; overscroll-behavior-x: contain;
+}
+.ch-stage--phone .pal-item { touch-action: pan-x; }
+.ch-stage--phone .ch-tools { left: auto; right: 10px; top: 10px; bottom: auto; }
+.ch-stage--phone .ch-hint { left: 50%; top: calc((100% - var(--pal-h)) / 2); max-width: 80%; font-size: .95rem; }
+.is-phone .ch-bar__info { display: none; }

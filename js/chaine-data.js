@@ -4,13 +4,16 @@
   'use strict';
 
   // ----- Les 6 formes d'énergie du cours (5e, Chap C.1) -----
+  // Couleurs communes à toute l'appli : thermique rouge, lumineuse jaune, mécanique bleu,
+  // chimique mauve, électrique bleu foncé, nucléaire jaune orangé fluo.
+  // (3e, à venir : Ec vert #A8DC8E, Epp orange #F9B26E, Em = bleu de la mécanique.)
   var FORMES = {
-    thermique:  { nom: 'Énergie thermique',  court: 'Thermique',  fill: '#F7AFA6', stroke: '#C96A5E', ink: '#7A2E25' },
+    thermique:  { nom: 'Énergie thermique',  court: 'Thermique',  fill: '#F4908A', stroke: '#C2423B', ink: '#6E1612' },
     lumineuse:  { nom: 'Énergie lumineuse',  court: 'Lumineuse',  fill: '#FBE48A', stroke: '#C9A43A', ink: '#6B5410' },
-    mecanique:  { nom: 'Énergie mécanique',  court: 'Mécanique',  fill: '#AAD4F3', stroke: '#4F8FC0', ink: '#1D4C73' },
-    chimique:   { nom: 'Énergie chimique',   court: 'Chimique',   fill: '#C3E6AE', stroke: '#6AA350', ink: '#2F5A1F' },
-    electrique: { nom: 'Énergie électrique', court: 'Électrique', fill: '#F9BE80', stroke: '#C97C34', ink: '#6E3A0C' },
-    nucleaire:  { nom: 'Énergie nucléaire',  court: 'Nucléaire',  fill: '#D4C6F3', stroke: '#7F68C4', ink: '#3E2B7A' }
+    mecanique:  { nom: 'Énergie mécanique',  court: 'Mécanique',  fill: '#9ECDF4', stroke: '#3F86C8', ink: '#143D66' },
+    chimique:   { nom: 'Énergie chimique',   court: 'Chimique',   fill: '#DABDED', stroke: '#9463BA', ink: '#4A2366' },
+    electrique: { nom: 'Énergie électrique', court: 'Électrique', fill: '#5F7CCB', stroke: '#2E4690', ink: '#FFFFFF' },
+    nucleaire:  { nom: 'Énergie nucléaire',  court: 'Nucléaire',  fill: '#FFB81F', stroke: '#DC7F00', ink: '#5A2E00' }
   };
   var ORDRE_FORMES = ['thermique', 'lumineuse', 'mecanique', 'chimique', 'electrique', 'nucleaire'];
 
@@ -193,6 +196,13 @@
         '<path d="M8 44l6-13q2-5 8-5h20q5 0 8 4l8 10q3 1 3 4v6H8z" fill="#F5A3A3" stroke="#C9605F" stroke-width="2.4" stroke-linejoin="round"/>' +
         '<path d="M18 32q1-2 4-2h7v9H15zM33 30h8q2 0 4 2l5 7H33z" fill="#D5ECF8" stroke="#C9605F" stroke-width="1.8" stroke-linejoin="round"/>' +
         '<g fill="#55555F" stroke="#3B3B44" stroke-width="1.8"><circle cx="20" cy="50" r="6.5"/><circle cx="46" cy="50" r="6.5"/></g><g fill="#BAC4D0"><circle cx="20" cy="50" r="2.5"/><circle cx="46" cy="50" r="2.5"/></g>' },
+    { id: 'briquet', nom: 'Briquet', in: 'chimique', out: ['thermique', 'lumineuse'],
+      aide: 'Le briquet brûle le gaz qu\'il contient (une combustion, réaction chimique). Sa flamme chauffe et éclaire.',
+      icon: '<path d="M27 19c-5-5-1-10 2-15 2 4 7 7 5 13-1 2-4 3-7 2z" fill="#FFB347" stroke="#E2603A" stroke-width="1.8" stroke-linejoin="round"/>' +
+        '<path d="M29 16c-1-2 0-4 1-6 1 2 3 3 2 5z" fill="#FFE58A"/>' +
+        '<rect x="21" y="20" width="20" height="10" rx="2" fill="#C9D6E2" stroke="#7D8896" stroke-width="2"/>' +
+        '<circle cx="36" cy="25" r="3" fill="#9AA6B4" stroke="#7D8896" stroke-width="1.4"/>' +
+        '<rect x="19" y="29" width="24" height="31" rx="5" fill="#F4908A" stroke="#C2423B" stroke-width="2.4"/>' + REFLET('M24 35v14') },
     { id: 'bougie', nom: 'Bougie', in: 'chimique', out: ['lumineuse', 'thermique'],
       aide: 'La cire de la bougie brûle (une combustion, réaction chimique). La flamme éclaire et chauffe.',
       icon: '<path d="M32 4c4.5 6.5 8 10 8 14.5a8 8 0 0 1-16 0c0-4.5 3.5-8 8-14.5z" fill="#FFD27A" stroke="#E59A3A" stroke-width="2.2" stroke-linejoin="round"/>' +
