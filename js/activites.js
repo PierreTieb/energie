@@ -32,6 +32,21 @@
   }
   var FRAC = '<span class="frac"><span>1</span><span>2</span></span>';
 
+  // Le filtre « pastel » (grain + bords tremblés) se calcule pixel par pixel : sur un dessin qui bouge à chaque image,
+  // il serait recalculé 60 fois par seconde. On transforme donc ces dessins en image une seule fois,
+  // puis c'est l'image qu'on déplace (presque gratuit).
+  var PASTEL_DEF = '<filter id="p" x="-10%" y="-10%" width="120%" height="120%">' +
+    '<feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="4" result="warp"/>' +
+    '<feDisplacementMap in="SourceGraphic" in2="warp" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="wobbly"/>' +
+    '<feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="9" result="grain"/>' +
+    '<feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.9 0 0 0 2.05" result="grainMask"/>' +
+    '<feComposite in="wobbly" in2="grainMask" operator="in"/></filter>';
+  function imagePastel(inner, x, y, w, h) {
+    var src = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + x + ' ' + y + ' ' + w + ' ' + h + '" width="' + w * 2 + '" height="' + h * 2 + '">' +
+      '<defs>' + PASTEL_DEF + '</defs><g filter="url(#p)">' + inner + '</g></svg>';
+    return '<image x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" href="data:image/svg+xml,' + encodeURIComponent(src) + '"/>';
+  }
+
   // Une zone de texte (message, conseil, réponse) garde toujours la même hauteur : on mesure, à la même
   // largeur, chacun des textes qu'elle pourra afficher, et on lui donne la hauteur du plus long.
   // Ainsi rien ne bouge à l'écran quand un message apparaît ou change.
@@ -501,8 +516,8 @@
         '<path d="M70 ' + (FLOOR - 30) + 'h22" stroke="#6F8AA6" stroke-width="5" stroke-linecap="round"/></g>' +
         '<text class="bl-lab" x="55" y="' + (FLOOR - 58) + '" text-anchor="middle">lanceur</text>' +
         '<g class="bl-ticks" stroke="#8A6A4A" stroke-width="2" fill="#6E5236">' + ticks + '</g>' +
-        '<g class="bl-cible"><g filter="url(#pastel)"><rect x="0" y="' + (FLOOR - 62) + '" width="70" height="62" rx="4" fill="#D9AE7E" stroke="#8A5E36" stroke-width="3"/>' +
-          '<path d="M4 ' + (FLOOR - 58) + 'l62 54M66 ' + (FLOOR - 58) + 'l-62 54" stroke="#8A5E36" stroke-width="3"/></g>' +
+        '<g class="bl-cible">' + imagePastel('<rect x="0" y="' + (FLOOR - 62) + '" width="70" height="62" rx="4" fill="#D9AE7E" stroke="#8A5E36" stroke-width="3"/>' +
+          '<path d="M4 ' + (FLOOR - 58) + 'l62 54M66 ' + (FLOOR - 58) + 'l-62 54" stroke="#8A5E36" stroke-width="3"/>', -6, FLOOR - 68, 82, 74) +
           '<text class="bl-lab" x="35" y="' + (FLOOR - 70) + '" text-anchor="middle">cible</text></g>' +
         '<g class="bl-ball"></g>' +
         '<text class="bl-d" x="' + X0 + '" y="' + (FLOOR - 130) + '"></text>' +
@@ -712,14 +727,12 @@
   /* ================= Voiture de course : énergie cinétique et freinage (leçon 7) ================= */
   var VOITURE = { m: 1000, v: 30 };
   function voitureSvg() {
-    return '<g class="vt-car">' +
-      '<g filter="url(#pastel)">' +
+    return '<g class="vt-car">' + imagePastel(
       '<path d="M-150 30q0-18 22-22l60-10 20-26h70q14 0 22 14l12 16 70 8q20 3 22 20v10h-298z" fill="#F4908A" stroke="#C2423B" stroke-width="3" stroke-linejoin="round"/>' +
       '<path d="M-150 30h48v10h-48z" fill="#C2423B"/><path d="M-160 -6h34v8h-34z" fill="#4E5A68"/><path d="M-146 2v12" stroke="#4E5A68" stroke-width="5"/>' +
       '<path d="M-40-22h56q8 0 12 8l6 10h-82z" fill="#BFE3F7" stroke="#3F86C8" stroke-width="2.4" stroke-linejoin="round"/>' +
       '<circle cx="-12" cy="-22" r="14" fill="#FFE58A" stroke="#C9A43A" stroke-width="2.4"/><path d="M-22-24h18" stroke="#2E3A48" stroke-width="5" stroke-linecap="round"/>' +
-      '<path d="M120 26h30" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>' +
-      '</g>' +
+      '<path d="M120 26h30" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>', -172, -46, 336, 96) +
       '<rect x="-96" y="12" width="128" height="22" rx="6" fill="#FFFFFF" stroke="#C2423B" stroke-width="2"/>' +
       '<text class="vt-mass" x="-32" y="29" text-anchor="middle">1 000 kg</text>' +
       '<circle class="vt-stop" cx="-150" cy="22" r="5" fill="#7A1F1A"/>' +
@@ -741,7 +754,7 @@
       '<div class="vt-scene"><svg class="vt-svg" viewBox="0 0 1000 340" role="img" aria-label="Voiture de course">' +
         '<rect width="1000" height="340" fill="#DCEEFB"/>' +
         '<g class="vt-far" filter="url(#pastel)"><path d="M0 150Q150 100 300 130T600 120T1000 130V180H0z" fill="#CFE6C0"/></g>' +
-        '<g class="vt-barr"><g filter="url(#pastel)"><path d="M0 172H1400" stroke="#C9D6E2" stroke-width="12"/>' + barriere + '</g></g>' +
+        '<g class="vt-barr">' + imagePastel('<path d="M0 172H1400" stroke="#C9D6E2" stroke-width="12"/>' + barriere, -10, 156, 1420, 52) + '</g>' +
         '<path d="M0 204H1000V340H0z" fill="#9AA3AE"/><path d="M0 204H1000" stroke="#E3E6EA" stroke-width="8"/>' +
         '<g class="vt-route">' + route + '</g>' +
         '<g class="vt-pos" transform="translate(500 232)">' + voitureSvg() + '</g>' +

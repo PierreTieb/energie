@@ -105,7 +105,8 @@
   var TEMPLATE =
     '<div class="cs">' +
       '<div class="cs-stage">' +
-        '<div class="cs-scene"><svg class="cs-svg" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Piste et objet"></svg>' +
+        '<div class="cs-scene"><svg class="cs-svg cs-svg--fond" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Piste et objet"></svg>' +
+          '<svg class="cs-svg cs-svg--vif" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>' +
           '<div class="cs-read" aria-live="off"></div>' +
           '<button type="button" class="cs-depart" data-a="up" title="Remettre au départ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.1-5M5 4v4h4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Remettre au départ</span></button>' +
         '</div>' +
@@ -130,7 +131,11 @@
     };
     var S = null, raf = 0, last = 0, alive = true, speed = 1;
     host.innerHTML = TEMPLATE;
-    var svg = host.querySelector('.cs-svg'), read = host.querySelector('.cs-read');
+    var svg = host.querySelector('.cs-svg--fond'), vif = host.querySelector('.cs-svg--vif'), read = host.querySelector('.cs-read');
+    // Valeurs déjà affichées : on ne touche à la page que si quelque chose a changé
+    var vu = {}, dirty = true, lastText = 0;
+    function poser(el, attr, v) { var k = attr + (el.__k || (el.__k = Math.random())); if (vu[k] === v) return; vu[k] = v; el.setAttribute(attr, v); }
+    function texte(el, v) { if (el.textContent !== v) el.textContent = v; }
     var gauges = host.querySelector('.cs-gauges'), ctl = host.querySelector('.cs-ctl'), depart = host.querySelector('.cs-depart');
     var G = {};
 
@@ -140,6 +145,7 @@
 
     // ----- État physique -----
     function reset() {
+      dirty = true;
       var o = obj(), a = ast(), h = Math.max(2, Math.min(HMAX, cfg.hauteur));
       var x = x0(h);
       S = { x: x, x0: x, dir: 1, m: o.m, g: a.g, E0: o.m * a.g * y(x), E: o.m * a.g * y(x), eth: 0, running: false, stopped: false, t: 0, power: 0, roll: 0, h0: y(x), passes: 0, side: -1 };
@@ -188,18 +194,22 @@
       for (var x = 5; x < XMAX; x += 10) piliers += '<path d="M' + px(x) + ' ' + (py(y(x)) + 6) + 'V' + OY + '"/>';
       var ticks = '';
       for (var hh = 10; hh <= 40; hh += 10) ticks += '<path d="M8 ' + py(hh) + 'h12"/><text x="24" y="' + (py(hh) + 4) + '">' + hh + ' m</text>';
+      // Décor et piste « pastel » : dessinés une seule fois (le filtre coûte cher, on ne le recalcule jamais pendant l'animation)
       svg.innerHTML = decor(a) +
         '<g class="cs-piliers" stroke="' + r.bord + '" stroke-width="3" opacity=".55">' + piliers + '</g>' +
         '<g filter="url(#pastel)"><path d="' + d + '" fill="none" stroke="' + r.bord + '" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>' +
         '<path d="' + d + '" fill="none" stroke="' + r.rail + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>' +
-        '<path class="cs-heat" d="' + d + '" fill="none" stroke="#E2453B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>' +
         '<g class="cs-ticks" stroke="' + (a.id === 'lune' ? '#C9D2E6' : '#52627A') + '" fill="' + (a.id === 'lune' ? '#C9D2E6' : '#52627A') + '">' + ticks + '</g>' +
-        '<g class="cs-start"><path class="cs-start__line" d="" stroke-dasharray="6 6"/><text class="cs-start__txt"></text></g>' +
-        '<g class="cs-obj"><g class="cs-heatw" opacity="0"><path d="M-12-26q3-4 0-8t0-8M0-30q3-4 0-8t0-8M12-26q3-4 0-8t0-8" fill="none" stroke="#E2453B" stroke-width="2.2" stroke-linecap="round"/></g>' + objetSvg(o) + '</g>' +
         (a.note ? '<text class="cs-note" x="990" y="392" text-anchor="end">' + a.nom + ' : ' + a.note + '</text>' : '');
-      els.obj = svg.querySelector('.cs-obj'); els.roll = svg.querySelector('.cs-roll');
-      els.heat = svg.querySelector('.cs-heat'); els.heatw = svg.querySelector('.cs-heatw');
-      els.sl = svg.querySelector('.cs-start__line'); els.st = svg.querySelector('.cs-start__txt');
+      // Ce qui bouge, sans filtre, dans une couche à part
+      vif.innerHTML =
+        '<path class="cs-heat" d="' + d + '" fill="none" stroke="#E2453B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>' +
+        '<g class="cs-start"><path class="cs-start__line" d="" stroke-dasharray="6 6"/><text class="cs-start__txt"></text></g>' +
+        '<g class="cs-obj"><g class="cs-heatw" opacity="0"><path d="M-12-26q3-4 0-8t0-8M0-30q3-4 0-8t0-8M12-26q3-4 0-8t0-8" fill="none" stroke="#E2453B" stroke-width="2.2" stroke-linecap="round"/></g>' + objetSvg(o) + '</g>';
+      els.obj = vif.querySelector('.cs-obj'); els.roll = vif.querySelector('.cs-roll');
+      els.heat = vif.querySelector('.cs-heat'); els.heatw = vif.querySelector('.cs-heatw');
+      els.sl = vif.querySelector('.cs-start__line'); els.st = vif.querySelector('.cs-start__txt');
+      vu = {}; dirty = true;
     }
     function buildGauges() {
       gauges.innerHTML = ['ec', 'epp', 'em', 'eth'].map(function (k) {
@@ -213,6 +223,9 @@
         G[k] = { val: g.querySelector('.cs-g__val'), fill: g.querySelector('.cs-g__fill') };
       });
       G.total = gauges.querySelector('.cs-total');
+      G.total.innerHTML = 'Em + thermique = <b></b>'; G.totalB = G.total.querySelector('b');
+      read.innerHTML = '<span>v = <b></b></span><span>h = <b></b></span><span>m = <b></b></span><span>g = <b></b></span>';
+      G.read = [].slice.call(read.querySelectorAll('b'));
     }
     function draw() {
       if (!els.obj) return;
@@ -220,26 +233,34 @@
       var nxp = -Math.sin(ang), nyp = Math.cos(ang); // normale (vers le haut, repère mètres)
       var off = (o.forme === 'balle' || o.forme === 'boule') ? o.r + 5 : 5;
       var X = px(S.x) + nxp * off, Y = py(y(S.x)) - nyp * off;
-      els.obj.setAttribute('transform', 'translate(' + X.toFixed(1) + ' ' + Y.toFixed(1) + ') rotate(' + (-ang * 180 / Math.PI).toFixed(1) + ')');
-      if (els.roll) els.roll.setAttribute('transform', 'rotate(' + (S.roll * SX / o.r * 180 / Math.PI).toFixed(1) + ')');
+      poser(els.obj, 'transform', 'translate(' + X.toFixed(1) + ' ' + Y.toFixed(1) + ') rotate(' + (-ang * 180 / Math.PI).toFixed(1) + ')');
+      if (els.roll) poser(els.roll, 'transform', 'rotate(' + Math.round(S.roll * SX / o.r * 180 / Math.PI) + ')');
       var st = state(), E0 = S.E0 || 1;
-      els.heat.setAttribute('opacity', Math.min(.85, st.Eth / E0 * .9).toFixed(3));
+      poser(els.heat, 'opacity', Math.min(.85, st.Eth / E0 * .9).toFixed(2));
       var pw = st.running ? Math.min(1, S.power / (E0 * 0.25)) : 0;
-      els.heatw.setAttribute('opacity', pw.toFixed(2));
+      poser(els.heatw, 'opacity', pw.toFixed(1));
       // Hauteur de départ
       var yy = py(S.h0);
-      els.sl.setAttribute('d', 'M' + px(0) + ' ' + yy + 'H' + px(XMAX));
-      els.st.setAttribute('x', px(XMAX) - 4); els.st.setAttribute('y', yy - 8);
-      els.st.textContent = 'départ : ' + num(S.h0, 1) + ' m';
-      depart.style.left = (px(S.x0) / 10).toFixed(2) + '%';
-      depart.style.top = (py(S.h0) / 4).toFixed(2) + '%';
-      // Jauges (même échelle pour toutes : l'énergie du départ)
+      poser(els.sl, 'd', 'M' + px(0) + ' ' + yy + 'H' + px(XMAX));
+      poser(els.st, 'x', px(XMAX) - 4); poser(els.st, 'y', yy - 8);
+      texte(els.st, 'départ : ' + num(S.h0, 1) + ' m');
+      var dl = (px(S.x0) / 10).toFixed(2) + '%', dt2 = (py(S.h0) / 4).toFixed(2) + '%';
+      if (depart.style.left !== dl) depart.style.left = dl;
+      if (depart.style.top !== dt2) depart.style.top = dt2;
+      // Jauges (même échelle pour toutes : l'énergie du départ) : un simple étirement, à chaque image
       [['ec', st.Ec], ['epp', st.Epp], ['em', st.Em], ['eth', st.Eth]].forEach(function (p) {
-        G[p[0]].fill.style.height = Math.max(0, Math.min(100, p[1] / E0 * 100)).toFixed(1) + '%';
-        G[p[0]].val.textContent = fmt(p[1]);
+        var k = Math.max(0, Math.min(1, p[1] / E0)).toFixed(3);
+        if (G[p[0]].k !== k) { G[p[0]].k = k; G[p[0]].fill.style.transform = 'scaleY(' + k + ')'; }
       });
-      G.total.innerHTML = 'Em + thermique = <b>' + fmt(st.Em + st.Eth) + '</b>';
-      read.innerHTML = '<span>v = <b>' + num(st.v, 1) + ' m/s</b></span><span>h = <b>' + num(st.h, 1) + ' m</b></span><span>m = <b>' + num(S.m, S.m < 1 ? 2 : 0) + ' kg</b></span><span>g = <b>' + num(S.g, 1) + ' N/kg</b></span>';
+      // Textes : 10 fois par seconde au plus (illisibles plus vite de toute façon), et toujours à l'arrêt
+      var now = performance.now();
+      if (!st.running || now - lastText > 100) {
+        lastText = now;
+        [['ec', st.Ec], ['epp', st.Epp], ['em', st.Em], ['eth', st.Eth]].forEach(function (p) { texte(G[p[0]].val, fmt(p[1])); });
+        texte(G.totalB, fmt(st.Em + st.Eth));
+        texte(G.read[0], num(st.v, 1) + ' m/s'); texte(G.read[1], num(st.h, 1) + ' m');
+        texte(G.read[2], num(S.m, S.m < 1 ? 2 : 0) + ' kg'); texte(G.read[3], num(S.g, 1) + ' N/kg');
+      }
       if (opts.onTick) { try { opts.onTick(st); } catch (e) { /* rien */ } }
     }
 
@@ -248,11 +269,11 @@
       if (!alive) return;
       var dt = Math.min(0.05, (now - last) / 1000); last = now;
       if (S.running) physics(dt * speed);
-      draw();
-      updateButtons();
+      if (S.running || dirty) { dirty = S.running; draw(); updateButtons(); }
       raf = requestAnimationFrame(loop);
     }
     function lacher() {
+      dirty = true;
       if (S.stopped) { reset(); S.running = true; }
       else S.running = !S.running;
       updateButtons();
