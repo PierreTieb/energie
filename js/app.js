@@ -40,7 +40,8 @@
     b.addEventListener('click', function () { setAmbiance(a.id); });
     chipsBox.appendChild(b);
   });
-  setAmbiance(location.hash.slice(1) || store('energie.demo.ambiance') || 'jour');
+  var hashAmb = location.hash.slice(1);
+  setAmbiance(AMBIANCES.some(function (a) { return a.id === hashAmb; }) ? hashAmb : (store('energie.demo.ambiance') || 'jour'));
 
   var progressBox = document.getElementById('demo-progress');
   function showProgress(on) {
@@ -59,11 +60,38 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toast.hidden = true; }, 1800);
   }
-  ['btn-lessons', 'btn-story', 'btn-challenge'].forEach(function (id) {
+  ['btn-story', 'btn-challenge'].forEach(function (id) {
     var btn = document.getElementById(id);
     btn.addEventListener('click', function () {
       btn.classList.remove('nudge'); void btn.offsetWidth; btn.classList.add('nudge');
       say('Prochainement…');
     });
+  });
+
+  // ----- Navigation entre écrans -----
+  var current = 'screen-home';
+  function show(id) {
+    if (current === 'screen-chaine' && window.Chaine) window.Chaine.close();
+    var screens = document.querySelectorAll('.screen');
+    for (var i = 0; i < screens.length; i++) screens[i].classList.toggle('active', screens[i].id === id);
+    document.documentElement.classList.toggle('is-full', id === 'screen-chaine');
+    current = id;
+    window.scrollTo(0, 0);
+    if (id === 'screen-chaine' && window.Chaine) window.Chaine.open();
+    var h = { 'screen-lessons': '#lecons', 'screen-chaine': '#chaine' }[id] || '';
+    if (location.hash !== h && !(h === '' && AMBIANCES.some(function (a) { return '#' + a.id === location.hash; }))) {
+      history.replaceState(null, '', location.pathname + location.search + h);
+    }
+  }
+  document.getElementById('btn-lessons').addEventListener('click', function () { show('screen-lessons'); });
+  document.getElementById('btn-chaine').addEventListener('click', function () { show('screen-chaine'); });
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-go]');
+    if (b) show(b.dataset.go);
+  });
+  // Accès direct : …/index.html#chaine ou #lecons
+  window.addEventListener('DOMContentLoaded', function () {
+    if (location.hash === '#chaine') show('screen-chaine');
+    else if (location.hash === '#lecons') show('screen-lessons');
   });
 })();

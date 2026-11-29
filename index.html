@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/chaine.css">
 </head>
 <body>
 
@@ -116,8 +117,95 @@
     </div>
   </section>
 
+  <!-- ===== ÉCRAN : LEÇONS ===== -->
+  <section id="screen-lessons" class="screen">
+    <div class="screen-head">
+      <button type="button" class="back-btn" data-go="screen-home" aria-label="Retour à l'accueil">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <h1 class="screen-title">Leçons</h1>
+    </div>
+
+    <div class="mode-list">
+      <!-- Chaîne d'énergie : printemps, soleil en haut à droite, fleurs en bas -->
+      <button type="button" id="btn-chaine" class="mode-btn mode-btn--printemps mode-btn--icon">
+        <svg class="mode-btn__deco" viewBox="0 0 400 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <path d="M0 92q40-8 90-3t110 1 110-2 90 2V100H0Z" fill="#A9D98B" opacity=".7"/>
+          <g fill="none" stroke="#7DBB62" stroke-width="2.2" stroke-linecap="round" opacity=".85">
+            <path d="M14 100q-2-10 3-17M22 100q1-8-3-13M128 100q-1-9 4-15M236 100q2-8-2-14M300 100q-1-9 3-16M372 100q0-8-4-12M62 100q1-6 5-10"/>
+          </g>
+          <g fill="#7DBB62" opacity=".8"><path d="M46 100c-2-6 0-11 6-13-1 6-3 10-6 13z"/><path d="M180 100c0-6 3-10 8-11-1 5-4 9-8 11z"/><path d="M336 100c-3-5-2-10 3-13 0 6-1 10-3 13z"/></g>
+          <g opacity=".95">
+            <g transform="translate(30 86)"><g fill="#F7B9CB"><circle cx="0" cy="-4" r="3.4"/><circle cx="3.8" cy="-1.2" r="3.4"/><circle cx="2.4" cy="3.2" r="3.4"/><circle cx="-2.4" cy="3.2" r="3.4"/><circle cx="-3.8" cy="-1.2" r="3.4"/></g><circle r="2.2" fill="#FFE58A"/></g>
+            <g transform="translate(96 90) scale(.8)"><g fill="#F4A9BF"><circle cx="0" cy="-4" r="3.4"/><circle cx="3.8" cy="-1.2" r="3.4"/><circle cx="2.4" cy="3.2" r="3.4"/><circle cx="-2.4" cy="3.2" r="3.4"/><circle cx="-3.8" cy="-1.2" r="3.4"/></g><circle r="2.2" fill="#FFF3C4"/></g>
+            <g transform="translate(152 87) scale(.9)"><g fill="#FBD3DF"><circle cx="0" cy="-4" r="3.4"/><circle cx="3.8" cy="-1.2" r="3.4"/><circle cx="2.4" cy="3.2" r="3.4"/><circle cx="-2.4" cy="3.2" r="3.4"/><circle cx="-3.8" cy="-1.2" r="3.4"/></g><circle r="2.2" fill="#FFE58A"/></g>
+            <g transform="translate(214 91) scale(.7)"><g fill="#F7B9CB"><circle cx="0" cy="-4" r="3.4"/><circle cx="3.8" cy="-1.2" r="3.4"/><circle cx="2.4" cy="3.2" r="3.4"/><circle cx="-2.4" cy="3.2" r="3.4"/><circle cx="-3.8" cy="-1.2" r="3.4"/></g><circle r="2.2" fill="#FFF3C4"/></g>
+            <g transform="translate(270 86)"><g fill="#F4A9BF"><circle cx="0" cy="-4" r="3.4"/><circle cx="3.8" cy="-1.2" r="3.4"/><circle cx="2.4" cy="3.2" r="3.4"/><circle cx="-2.4" cy="3.2" r="3.4"/><circle cx="-3.8" cy="-1.2" r="3.4"/></g><circle r="2.2" fill="#FFE58A"/></g>
+            <g transform="translate(320 90) scale(.75)"><g fill="#FBD3DF"><circle cx="0" cy="-4" r="3.4"/><circle cx="3.8" cy="-1.2" r="3.4"/><circle cx="2.4" cy="3.2" r="3.4"/><circle cx="-2.4" cy="3.2" r="3.4"/><circle cx="-3.8" cy="-1.2" r="3.4"/></g><circle r="2.2" fill="#FFF3C4"/></g>
+            <g transform="translate(388 88) scale(.85)"><g fill="#F7B9CB"><circle cx="0" cy="-4" r="3.4"/><circle cx="3.8" cy="-1.2" r="3.4"/><circle cx="2.4" cy="3.2" r="3.4"/><circle cx="-2.4" cy="3.2" r="3.4"/><circle cx="-3.8" cy="-1.2" r="3.4"/></g><circle r="2.2" fill="#FFE58A"/></g>
+          </g>
+        </svg>
+        <span class="mode-btn__title">Chaîne d'énergie</span>
+        <span class="mode-btn__subtitle">Assemble sources, convertisseurs et formes d'énergie pour construire des chaînes qui ont du sens</span>
+        <svg class="mode-btn__ico" viewBox="0 0 64 64" aria-hidden="true"><g filter="url(#pastel)">
+          <rect x="2" y="21" width="17" height="22" rx="3.5" fill="#FFE58A" stroke="#C9A43A" stroke-width="2.2"/>
+          <path d="M20 27H29V21L39 32L29 43V37H20Z" fill="#F9BE80" stroke="#C97C34" stroke-width="2" stroke-linejoin="round"/>
+          <ellipse cx="51" cy="32" rx="11" ry="14" fill="#C3E6AE" stroke="#6AA350" stroke-width="2.2"/>
+          <path d="M5 25v6M46 23q2-3 5-4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+        </g></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== ÉCRAN : CHAÎNE D'ÉNERGIE (bac à sable) ===== -->
+  <section id="screen-chaine" class="screen screen--full">
+    <header class="ch-bar">
+      <button type="button" class="back-btn back-btn--small" data-go="screen-lessons" aria-label="Retour aux leçons">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <h1 class="ch-bar__title">Chaîne d'énergie</h1>
+      <p class="ch-bar__info">Glisse les pièces, elles s'aimantent. Une chaîne correcte devient <b class="ok-word">verte</b>.</p>
+      <button type="button" class="ch-btn" id="ch-clear">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13M10.5 11v5.5M13.5 11v5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Tout effacer
+      </button>
+    </header>
+
+    <div class="ch-stage" id="ch-stage">
+      <div class="ch-ws" id="ch-ws">
+        <div class="ch-world" id="ch-world">
+          <div class="ch-layer" id="ch-layer-fleches"></div>
+          <div class="ch-layer" id="ch-layer-blocs"></div>
+          <div class="ch-marker" id="ch-marker" hidden></div>
+        </div>
+        <p class="ch-hint" id="ch-hint" hidden>Glisse une <b>source</b>, un <b>convertisseur</b> ou une <b>forme d'énergie</b> depuis le menu de droite.</p>
+      </div>
+
+      <div class="ch-tools" role="group" aria-label="Vue">
+        <button type="button" class="ch-tool" id="ch-zoom-out" aria-label="Dézoomer"><svg viewBox="0 0 24 24"><path d="M6 12h12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+        <span class="ch-tool__val" id="ch-zoom-val">100 %</span>
+        <button type="button" class="ch-tool" id="ch-zoom-in" aria-label="Zoomer"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+        <button type="button" class="ch-tool" id="ch-fit" aria-label="Recentrer la vue" title="Recentrer la vue"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+
+      <aside class="ch-palette" id="ch-palette" aria-label="Pièces disponibles">
+        <div class="pal-col"><h2 class="pal-col__title">Sources</h2><div class="pal-col__list" id="pal-sources"></div></div>
+        <div class="pal-col"><h2 class="pal-col__title">Convertisseurs</h2><div class="pal-col__list" id="pal-convs"></div></div>
+        <div class="pal-col"><h2 class="pal-col__title">Formes d'énergie</h2><div class="pal-col__list" id="pal-formes"></div></div>
+        <div class="pal-trash" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Lâche ici pour retirer
+        </div>
+      </aside>
+    </div>
+
+    <div class="tip" id="ch-tip" role="tooltip" hidden></div>
+  </section>
+
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="js/app.js"></script>
+<script src="js/chaine-data.js"></script>
+<script src="js/chaine.js"></script>
 </body>
 </html>
