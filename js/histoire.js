@@ -57,6 +57,35 @@ window.Histoire = (function () {
     return IMG[id];
   }
 
+  /* ---------- Éventail : les flèches sortent de la flamme vers le haut ----------
+     Chaque forme d'énergie est dessinée trois fois (rayons alternés) ; l'épaisseur
+     de ses flèches montre la part de l'énergie qui part sous cette forme. */
+  var ANCRE = { torche: [.53, .3], lampegraisse: [.68, .37], feudecamp: [.5, .42], bois: [.5, .5] };
+  var EVENT = {};
+  function eventail(fl) {
+    var l = (fl || []).filter(function (x) { return x.w > 0; });
+    if (!l.length) return '';
+    var k = JSON.stringify(l);
+    if (EVENT[k]) return EVENT[k];
+    var n = l.length * 3, A = 150, s = '';
+    for (var i = 0; i < n; i++) {
+      var x = l[i % l.length], ang = -A / 2 + A * (i + .5) / n, t = 5 + 17 * x.w, L = 60 + 26 * x.w, r0 = 20;
+      var hd = Math.min(20, 9 + t * .6), hw = t / 2 + 7, bout = -(r0 + L), col = -(r0 + L - hd);
+      s += '<path transform="rotate(' + ang.toFixed(1) + ')" d="M' + (-t / 2).toFixed(1) + ' ' + (-r0) + 'V' + col.toFixed(1) + 'H' + (-hw).toFixed(1) +
+        'L0 ' + bout.toFixed(1) + 'L' + hw.toFixed(1) + ' ' + col.toFixed(1) + 'H' + (t / 2).toFixed(1) + 'V' + (-r0) + 'Z" fill="' + F[x.f].fill +
+        '" stroke="' + F[x.f].stroke + '" stroke-width="2.4" stroke-linejoin="round"/>';
+    }
+    EVENT[k] = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-120 -120 240 130" width="480" height="260"><defs>' +
+      PASTEL_DEF + '</defs><g filter="url(#p)">' + s + '</g></svg>');
+    return EVENT[k];
+  }
+  function legende(fl) {
+    return (fl || []).filter(function (x) { return x.w > 0; }).map(function (x) {
+      return '<span class="hs-leg"><i style="background:' + F[x.f].fill + ';border-color:' + F[x.f].stroke + '"></i><span style="color:' + F[x.f].ink + '">' + F[x.f].abr + '</span>' +
+        (x.tag ? '<em class="hs-tag hs-tag--' + x.tag + '">' + x.tag + '</em>' : '') + '</span>';
+    }).join('');
+  }
+
   /* ---------- Flèches d'énergie : leur largeur montre ce qui sort de la réserve ---------- */
   function flux(f, w, L) {
     var t = Math.round(5 + 22 * w), H = t + 16, y = H / 2, b = L - Math.round(10 + t * .45);
@@ -117,11 +146,19 @@ window.Histoire = (function () {
     return a.slice(1).map(function (c, j) { return mix(c, b[j + 1], clamp(k, 0, 1)); });
   }
   function buches() {
-    var P = [[890, 730], [936, 730], [982, 730], [1028, 730], [913, 690], [959, 690], [1005, 690], [936, 650]], s = '';
+    var P = [[1080, 700], [1126, 700], [1172, 700], [1218, 700], [1103, 660], [1149, 660], [1195, 660], [1126, 620]], s = '';
     P.forEach(function (p) {
       s += '<g class="hs-buche"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="22" fill="#E8C49A" stroke="#7A5530" stroke-width="4"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="11" fill="none" stroke="#B9874F" stroke-width="2.4"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="3" fill="#B9874F"/></g>';
     });
     return s;
+  }
+  // Les baies cueillies, posées sur une feuille près du feu (une grappe par portion)
+  function baies() {
+    var P = [[548, 742], [588, 750], [628, 744], [568, 718], [608, 722], [588, 698]], s = '<ellipse cx="588" cy="752" rx="78" ry="20" fill="#7DB46A" stroke="#4E7F3E" stroke-width="3"/>';
+    P.forEach(function (p) {
+      s += '<g class="hs-baie" fill="#E2566A" stroke="#A3293C" stroke-width="2"><circle cx="' + p[0] + '" cy="' + p[1] + '" r="9"/><circle cx="' + (p[0] + 12) + '" cy="' + (p[1] + 4) + '" r="8"/><circle cx="' + (p[0] + 5) + '" cy="' + (p[1] - 9) + '" r="7"/></g>';
+    });
+    return '<g class="hs-baies" transform="translate(12 -175)">' + s + '</g>';
   }
   function feuSvg(x, y, s, cls) {
     return '<g class="' + cls + '" style="transform-origin:' + x + 'px ' + y + 'px">' +
@@ -148,9 +185,11 @@ window.Histoire = (function () {
           '<path class="hs-loin" d="M0 530C200 480 340 470 520 505C700 540 820 455 1020 445C1200 435 1400 495 1600 475V900H0Z"/>' +
           '<g class="hs-arbres">' + sapin(70, 620, 1.25) + sapin(200, 600, .95) + sapin(300, 615, 1.15) + sapin(980, 590, .7) + sapin(1180, 615, 1.1) + sapin(1300, 600, .9) + sapin(1440, 620, 1.3) + sapin(1560, 605, 1) + '</g>' +
           '<path class="hs-sol" d="M0 600C300 570 600 590 900 600C1200 610 1400 580 1600 590V900H0Z"/>' +
-          '<circle class="hs-lueur" cx="720" cy="760" r="560" fill="url(#hsL)"/>' +
-          '<g class="hs-tas">' + buches() + '</g>' +
-          foyer(720, 790, 1) + feuSvg(720, 800, 1, 'hs-feu') +
+          '<circle class="hs-lueur" cx="780" cy="640" r="720" fill="url(#hsL)"/>' +
+          '<g class="hs-tas">' + buches() + '</g>' + baies() +
+          // Le feu de camp, grand et bien dans le champ de vision ; le rectangle invisible sert de repère à sa jauge et à ses flèches
+          foyer(780, 720, 1.6) + feuSvg(780, 732, 1.6, 'hs-feu') +
+          '<rect class="hs-ancre-feu" x="687" y="492" width="186" height="240" fill="none"/>' +
           '</svg>';
       },
       maj: function (root, sc) {
@@ -161,12 +200,14 @@ window.Histoire = (function () {
         root.querySelector('.hs-loin').style.fill = c[3];
         root.querySelector('.hs-sol').style.fill = c[4];
         root.querySelector('.hs-arbres').style.fill = c[5];
-        var a = (sc.h - 6) / 14, sun = root.querySelector('.hs-soleil');
-        if (a > 0 && a < 1) sun.style.transform = 'translate(' + Math.round(800 - 720 * Math.cos(Math.PI * a)) + 'px,' + Math.round(640 - 520 * Math.sin(Math.PI * a)) + 'px)';
+        // Soleil (6 h → 20 h) et Lune (20 h → 6 h) : même arc, de gauche à droite ; hors de leur temps,
+        // ils attendent (invisibles) au bout de leur arc, pour ne jamais traverser le ciel en diagonale
+        var a = (sc.h - 6) / 14, sun = root.querySelector('.hs-soleil'), ka = clamp(a, 0, 1);
+        sun.style.transform = 'translate(' + Math.round(800 - 720 * Math.cos(Math.PI * ka)) + 'px,' + Math.round(640 - 520 * Math.sin(Math.PI * ka)) + 'px)';
         sun.style.opacity = a > 0 && a < .97 ? 1 : 0;
-        var b = (sc.h - 20) / 10, moon = root.querySelector('.hs-lune');
-        if (b > 0 && b < 1) moon.style.transform = 'translate(' + Math.round(800 - 640 * Math.cos(Math.PI * b)) + 'px,' + Math.round(600 - 440 * Math.sin(Math.PI * b)) + 'px)';
-        moon.style.opacity = b > .02 && b < .98 ? 1 : 0;
+        var b = (sc.h - 20) / 10, moon = root.querySelector('.hs-lune'), kb = clamp(b, 0, 1);
+        moon.style.transform = 'translate(' + Math.round(800 - 720 * Math.cos(Math.PI * kb)) + 'px,' + Math.round(640 - 520 * Math.sin(Math.PI * kb)) + 'px)';
+        moon.style.opacity = b > .05 && b < .97 ? 1 : 0;
         var nuit = clamp((sc.h - 18.5) / 2.5, 0, 1) * clamp(30 - sc.h, 0, 1);
         root.querySelector('.hs-etoiles').style.opacity = nuit;
         var feu = root.querySelector('.hs-feu');
@@ -175,6 +216,9 @@ window.Histoire = (function () {
         root.querySelector('.hs-lueur').style.opacity = sc.feu > 0 ? (.25 + .75 * nuit) * (.6 + .4 * sc.feu) : 0;
         var n = Math.min(8, Math.ceil((sc.bois || 0) - .01));
         [].forEach.call(root.querySelectorAll('.hs-buche'), function (g, i) { g.style.opacity = i < n ? 1 : 0; });
+        var nb = Math.min(6, sc.baies || 0);
+        root.querySelector('.hs-baies').style.opacity = nb > 0 ? 1 : 0;
+        [].forEach.call(root.querySelectorAll('.hs-baie'), function (g, i) { g.style.opacity = i < nb ? 1 : 0; });
       }
     },
     grotte: {
@@ -182,7 +226,8 @@ window.Histoire = (function () {
         var arcs = '', f = [1, .78, .6, .46, .35, .27, .2], col = ['#3B2E25', '#4A3A2F', '#3F3128', '#4D3C30', '#41332A', '#504033', '#9C8470'];
         f.forEach(function (k, i) {
           var w = 1700 * k, hh = 1100 * k, by = 470 + 520 * k, x1 = 800 - w / 2, x2 = 800 + w / 2, top = by - hh + w / 2;
-          arcs += '<path d="M' + x1 + ' ' + by + 'V' + top + 'A' + w / 2 + ' ' + w / 2 + ' 0 0 1 ' + x2 + ' ' + top + 'V' + by + 'Z" fill="' + col[i] + '" stroke="#241B15" stroke-width="' + (10 * k).toFixed(1) + '"/>';
+          // Le dernier arc est la paroi du fond : noire (on ne voit pas le bout) tant qu'on n'en approche pas
+          arcs += '<path' + (i === f.length - 1 ? ' class="hs-fond"' : '') + ' d="M' + x1 + ' ' + by + 'V' + top + 'A' + w / 2 + ' ' + w / 2 + ' 0 0 1 ' + x2 + ' ' + top + 'V' + by + 'Z" fill="' + col[i] + '" stroke="#241B15" stroke-width="' + (10 * k).toFixed(1) + '"/>';
         });
         // Peintures (animaux et mains, à l'ocre) sur la paroi du fond
         var peinture = '<g class="hs-peinture"><g transform="translate(800 455) scale(.75) translate(-806 -486)">' +
@@ -199,6 +244,7 @@ window.Histoire = (function () {
       maj: function (root, sc) {
         root.querySelector('.hs-tunnel').style.transform = 'scale(' + Math.pow(1.25, sc.salle || 0).toFixed(3) + ')';
         root.querySelector('.hs-peinture').style.opacity = sc.peinture ? 1 : 0;
+        root.querySelector('.hs-fond').style.fill = sc.fond ? '#9C8470' : '#070504';
       }
     },
     steppe: {
@@ -260,10 +306,11 @@ window.Histoire = (function () {
     g.hidden = !aR; ch.hidden = !aC;
     if (aR) majJauge(g, hud.reserve);
     if (aC) ch.style.setProperty('--v', pct((clamp(hud.chaleur, -1, 1) + 1) / 2));
-    var c = hud.corps, k = c ? JSON.stringify(c) : '';
+    var c = apCorps || hud.corps, k = c ? JSON.stringify(c) : '';
+    fl.classList.toggle('is-apercu', !!apCorps);
     if (fl.dataset.k !== k) {
       fl.dataset.k = k;
-      fl.innerHTML = c ? fleches([{ f: 'mecanique', w: c.mecanique }, { f: 'thermique', w: c.thermique }], 70) : '';
+      fl.innerHTML = c ? fleches([{ f: 'mecanique', w: c.mecanique }, { f: 'thermique', w: c.thermique }], 86) : '';
     }
   }
 
@@ -273,32 +320,61 @@ window.Histoire = (function () {
     $('hs-but-cpt').innerHTML = (b.cpt || []).map(function (c) { return '<span class="hs-cpt">' + c[0] + ' : <b>' + c[1] + '</b></span>'; }).join('');
   }
 
+  // Objets : celui qu'on tient (tenu) est en grand, tout près de la caméra ; les objets du décor (petit)
+  // et ceux du sac vont dans la colonne de droite.
+  function carte(o) {
+    var c = document.createElement('div');
+    c.className = 'hs-o'; c.dataset.o = o.id; c.dataset.icon = o.icon;
+    // Objet du décor (le feu de camp) : pas d'image, la jauge et les flèches se posent sur le grand feu de la scène
+    c.innerHTML = (o.scene ? '<img class="hs-o__eventail" alt="" draggable="false">' :
+      '<div class="hs-o__corps"><img class="hs-o__eventail" alt="" draggable="false"><img class="hs-o__img" alt="" draggable="false"></div>') +
+      '<div class="hs-o__bas"><span class="hs-o__nom"></span>' + jaugeHtml('hs-o__g', 'Réserve') + '<div class="hs-o__leg"></div></div>';
+    if (!o.scene) c.querySelector('.hs-o__img').src = image(o.icon);
+    var a = ANCRE[o.icon] || [.5, .4];
+    c.style.setProperty('--ax', a[0]); c.style.setProperty('--ay', a[1]);
+    return c;
+  }
+  // Place la jauge et l'éventail d'un objet du décor sur sa position à l'écran (repère invisible dans le SVG)
+  function placerScene(c, nom) {
+    var a = $('hs-scene').querySelector('.hs-ancre-' + nom), r = $('hs').getBoundingClientRect();
+    if (!a) return;
+    var b = a.getBoundingClientRect();
+    c.style.left = Math.round(b.left + b.width / 2 - r.left) + 'px';
+    c.style.top = Math.round(b.top + b.height * .32 - r.top) + 'px';
+    c.style.setProperty('--fw', Math.round(b.width * 3.4) + 'px');
+    c.style.setProperty('--bw', Math.round(b.width) + 'px');
+    c.style.setProperty('--bh', Math.round(b.height) + 'px');
+  }
   function majObjets(list) {
-    var box = $('hs-objets'), vus = {};
-    box.classList.toggle('is-rangee', list.length >= 3);   // trois objets : rangés deux par ligne
-    list.forEach(function (o, i) {
+    var tenu = $('hs-tenu'), col = $('hs-objets'), vus = {}, iCol = 0;
+    col.classList.toggle('is-rangee', list.filter(function (o) { return !o.tenu; }).length >= 3);   // trois objets : deux par ligne
+    list.forEach(function (o) {
       vus[o.id] = 1;
-      var c = box.querySelector('[data-o="' + o.id + '"]');
-      if (c && c.dataset.icon !== o.icon) { c.remove(); c = null; }
-      if (!c) {
-        c = document.createElement('div');
-        c.className = 'hs-o'; c.dataset.o = o.id; c.dataset.icon = o.icon;
-        c.innerHTML = '<div class="hs-o__haut"><img class="hs-o__img" alt="" draggable="false"><div class="hs-o__fl"></div></div>' +
-          '<div class="hs-o__bas"><span class="hs-o__nom"></span>' + jaugeHtml('hs-o__g', 'Réserve') + '</div>';
-        c.querySelector('img').src = image(o.icon);
-      }
-      if (box.children[i] !== c) box.insertBefore(c, box.children[i] || null);
+      if (apFl && apFl[o.id]) { o = Object.assign({}, o, { fl: apFl[o.id] }); }
+      var aPart = o.tenu || o.scene, box = aPart ? tenu : col, c = $('hs').querySelector('[data-o="' + o.id + '"]');
+      if (c && (c.dataset.icon !== o.icon || c.parentNode !== box || !!c.querySelector('.hs-o__corps') === !!o.scene)) { c.remove(); c = null; }
+      if (!c) c = carte(o);
+      if (aPart) { if (c.parentNode !== tenu) tenu.appendChild(c); }
+      else { if (col.children[iCol] !== c) col.insertBefore(c, col.children[iCol] || null); iCol++; }
+      if (o.scene) placerScene(c, o.scene);
+      c.classList.toggle('hs-o--scene', !!o.scene);
+      c.classList.toggle('hs-o--tenu', !!o.tenu);
+      c.classList.toggle('hs-o--petit', !!o.petit);   // objet du décor (le feu) : simple étiquette, il n'est pas tenu
+      c.classList.toggle('is-eteint', !!o.eteint);
       c.querySelector('.hs-o__nom').textContent = o.nom;
       var g = c.querySelector('.hs-g');
       g.hidden = o.reserve == null;
       g.classList.toggle('hs-g--grande', !!o.grande);
       if (o.reserve != null) majJauge(g, o.reserve);
-      var k = JSON.stringify(o.fl || []), f = c.querySelector('.hs-o__fl');
-      if (f.dataset.k !== k) { f.dataset.k = k; f.innerHTML = fleches(o.fl, 92); }
-      c.classList.toggle('is-eteint', !!o.eteint);
-      c.classList.toggle('hs-o--petit', !!o.petit);   // objet du décor (le feu) : simple étiquette, il n'est pas tenu
+      var k = JSON.stringify(o.fl || []), ev = c.querySelector('.hs-o__eventail');
+      if (c.dataset.fl !== k) {
+        c.dataset.fl = k;
+        var src = eventail(o.fl);
+        ev.hidden = !src; if (src) ev.src = src;
+        c.querySelector('.hs-o__leg').innerHTML = legende(o.fl);
+      }
     });
-    [].slice.call(box.children).forEach(function (c) { if (!vus[c.dataset.o]) c.remove(); });
+    [].slice.call($('hs').querySelectorAll('.hs-o')).forEach(function (c) { if (!vus[c.dataset.o]) c.remove(); });
   }
 
   function majChoix(choix) {
@@ -306,7 +382,8 @@ window.Histoire = (function () {
     if (!choix) { box.hidden = true; box.innerHTML = ''; return; }
     var S = cur.S;
     box.hidden = false;
-    box.innerHTML = '<h2 class="hs-prep__t">Préparer le voyage</h2><div class="hs-prep__grid">' + choix.map(function (q) {
+    box.classList.toggle('hs-prep--un', choix.length === 1);
+    box.innerHTML = '<h2 class="hs-prep__t">' + (vue.choixTitre || 'Préparer le voyage') + '</h2><div class="hs-prep__grid">' + choix.map(function (q) {
       return '<div class="hs-prep__q"><span class="hs-prep__lab">' + q.titre + '</span><div class="hs-prep__opts">' + q.options.map(function (o, i) {
         return '<button type="button" class="hs-opt' + (S.choix[q.cle] === o.v ? ' is-on' : '') + '" data-cle="' + q.cle + '" data-i="' + i + '"' + (occupe ? ' disabled' : '') + '>' +
           (o.icon ? ico(o.icon, 'hs-opt__ico') : '<span class="hs-opt__ico"></span>') + '<span>' + o.label + '</span></button>';
@@ -316,18 +393,24 @@ window.Histoire = (function () {
 
   // Effets d'écran : givre (froid), chaleur, fatigue (bords sombres), obscurité autour de la flamme
   function majFx(fx) {
-    var root = $('hs');
-    root.querySelector('.hs-fx__givre').style.opacity = fx.froid || 0;
-    root.querySelector('.hs-fx__chaud').style.opacity = fx.chaud || 0;
+    var root = $('hs'), froid = fx.froid || 0, chaud = fx.chaud || 0;
+    // Froid : teinte bleue, flocons et vent ; chaud : teinte orangée et braises (animés seulement s'ils se voient)
+    var f = $('hs-froid'), c = $('hs-chaud');
+    f.style.opacity = froid; f.classList.toggle('on', froid > .02);
+    c.style.opacity = chaud; c.classList.toggle('on', chaud > .02);
+    root.querySelector('.hs-fx__teinte').style.opacity = froid;
     root.querySelector('.hs-fx__fatigue').style.opacity = (fx.fatigue || 0) * .92;
     var noir = root.querySelector('.hs-fx__noir'), plein = root.querySelector('.hs-fx__plein');
     if (fx.lumiere) {
       noir.style.opacity = fx.noir || 0; plein.style.opacity = 0;
-      var o = $('hs-objets').querySelector('[data-o="' + fx.lumiere.objet + '"] .hs-o__img'), r = root.getBoundingClientRect();
+      var o = root.querySelector('[data-o="' + fx.lumiere.objet + '"]'), r = root.getBoundingClientRect();
       if (o) {
-        var b = o.getBoundingClientRect();
-        noir.style.setProperty('--hs-x', Math.round(b.left + b.width / 2 - r.left) + 'px');
-        noir.style.setProperty('--hs-y', Math.round(b.top + b.height * .3 - r.top) + 'px');
+        var b = o.querySelector('.hs-o__corps').getBoundingClientRect(), ax = parseFloat(o.style.getPropertyValue('--ax')) || .5, ay = parseFloat(o.style.getPropertyValue('--ay')) || .4;
+        // Une flamme tenue près de la caméra éclaire surtout ce qu'on regarde : le centre de la lumière glisse vers le milieu de l'écran
+        var k = fx.lumiere.centre || 0, x = b.left + b.width * ax - r.left, y = b.top + b.height * ay - r.top;
+        x += (r.width / 2 - x) * k; y += (r.height * .45 - y) * k;
+        noir.style.setProperty('--hs-x', Math.round(x) + 'px');
+        noir.style.setProperty('--hs-y', Math.round(y) + 'px');
       }
       noir.style.setProperty('--hs-r', (18 + 38 * fx.lumiere.r).toFixed(1) + 'vmax');
     } else {
@@ -347,20 +430,100 @@ window.Histoire = (function () {
 
   /* ---------- Actions ---------- */
   function estTactile() { return document.documentElement.classList.contains('is-touch'); }
+  // Deux colonnes : les actions (fond blanc) et les consommations (fond de couleur, compteur de la ressource).
+  // Toutes sont là dès le début ; une action jamais encore possible porte un cadenas, qui s'ouvre (animation)
+  // la première fois qu'elle le devient, et sa couleur apparaît en fondu.
+  var CADENAS = '<svg class="hs-cad" viewBox="0 0 24 24" aria-hidden="true"><path class="hs-cad__anse" d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#5E6B7C" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<rect x="5" y="11" width="14" height="10" rx="2.5" fill="#8A97A8" stroke="#5E6B7C" stroke-width="1.4"/><circle cx="12" cy="15.6" r="1.7" fill="#fff"/></svg>';
+  function possible(a) { return a.possible !== undefined ? !!a.possible : !a.off; }
+  function deverrouiller(el, cle, p) {
+    var o = cur.ouverts, verrou = !o[cle] && !p;
+    if (p && !o[cle]) {
+      o[cle] = true;
+      if (el.classList.contains('is-verrou')) {
+        el.classList.add('is-ouvre');
+        setTimeout(function () { el.classList.remove('is-ouvre'); }, 1500);
+      }
+    }
+    el.classList.toggle('is-verrou', verrou);
+  }
+  function creerAction(a) {
+    var el;
+    if (a.bascule) {
+      el = document.createElement('div');
+      el.className = 'hs-bascule';
+      el.innerHTML = a.options.map(function (op) {
+        return '<button type="button" class="hs-bas__opt" data-v="' + op.v + '">' + ico(op.icon, 'hs-bas__ico') + '<span>' + op.label + '</span>' + CADENAS + '</button>';
+      }).join('') + '<i class="hs-bas__curseur" aria-hidden="true"></i>';
+    } else {
+      el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'hs-act' + (a.col === 'conso' ? ' hs-act--conso' : '');
+      if (a.teinte) el.dataset.teinte = a.teinte;
+      el.innerHTML = '<span class="hs-act__ico-box"></span><span class="hs-act__txt"><span class="hs-act__lab"></span><small></small></span>' +
+        '<b class="hs-act__n" hidden></b>' + CADENAS + '<span class="hs-act__ok" aria-hidden="true">Y aller</span>';
+    }
+    el.dataset.id = a.id;
+    return el;
+  }
+  function majCarte(el, a) {
+    var p = possible(a);
+    deverrouiller(el, a.id, p);
+    el.disabled = !p || occupe;
+    el.classList.toggle('hs-act--go', !!a.go && p);
+    el.classList.toggle('is-sel', sel === a.id);
+    if (el.dataset.icon !== a.icon) { el.dataset.icon = a.icon; el.querySelector('.hs-act__ico-box').innerHTML = ico(a.icon, 'hs-act__ico'); }
+    el.querySelector('.hs-act__lab').textContent = a.label;
+    el.querySelector('small').textContent = p ? (a.temps || '') : (a.off || '');
+    var n = el.querySelector('.hs-act__n');
+    n.hidden = a.compte == null; if (a.compte != null) n.textContent = a.compte;
+  }
+  function majBascule(el, a) {
+    var i = 0;
+    a.options.forEach(function (op, k) {
+      var b = el.querySelector('[data-v="' + op.v + '"]'), p = possible(op);
+      deverrouiller(b, a.id + ':' + op.v, p);
+      b.disabled = !p || occupe;
+      b.classList.toggle('is-on', op.v === a.valeur);
+      if (op.v === a.valeur) i = k;
+    });
+    el.style.setProperty('--i', i);
+    el.style.setProperty('--n', a.options.length);
+  }
   function majActions() {
     var box = $('hs-actions');
-    if (!occupe) acts = cur ? cur.def.actions(cur.S) || [] : [];
-    box.innerHTML = acts.map(function (a) {
-      return '<button type="button" class="hs-act' + (a.go ? ' hs-act--go' : '') + (a.nouveau ? ' is-new' : '') + (sel === a.id ? ' is-sel' : '') + '" data-id="' + a.id + '"' +
-        (a.off || occupe ? ' disabled' : '') + '>' + ico(a.icon, 'hs-act__ico') +
-        '<span class="hs-act__txt"><span class="hs-act__lab">' + a.label + '</span>' + (a.off ? '<small>' + a.off + '</small>' : a.temps ? '<small>' + a.temps + '</small>' : '') + '</span>' +
-        '<span class="hs-act__ok" aria-hidden="true">Y aller</span></button>';
-    }).join('');
+    if (!cur) { box.innerHTML = ''; box.dataset.t = ''; return; }
+    if (!occupe) acts = cur.def.actions(cur.S) || [];
+    if (box.dataset.t !== cur.def.id) {
+      box.dataset.t = cur.def.id;
+      box.innerHTML = '<div class="hs-col" data-col="action"><p class="hs-col__t">Actions</p></div>' +
+        '<div class="hs-col hs-col--conso" data-col="conso"><p class="hs-col__t">Consommations</p></div>';
+    }
+    var nb = 0;
+    acts.forEach(function (a) {
+      var col = box.querySelector('[data-col="' + (a.col === 'conso' ? 'conso' : 'action') + '"]');
+      var el = col.querySelector('[data-id="' + a.id + '"]');
+      if (!el) { el = creerAction(a); col.appendChild(el); }
+      if (a.bascule) majBascule(el, a); else majCarte(el, a);
+      if (a.col === 'conso') nb++;
+    });
+    box.querySelector('[data-col="conso"]').hidden = !nb;
   }
   function action(id) { return acts.filter(function (a) { return a.id === id; })[0]; }
+  function optionBascule(btn) {
+    var a = action(btn.closest('.hs-bascule').dataset.id);
+    return a && a.options.filter(function (op) { return op.v === btn.dataset.v; })[0];
+  }
 
+  // Survol d'une action : les jauges montrent ce qu'elle coûte, et les flèches (corps, objets) ce qu'elle met en jeu
+  var apCorps = null, apFl = null;
   function apercu(a) {
     var ap = a && a.apercu, S = cur && cur.S, hud = vue.hud || {};
+    var nc = ap && ap.corps !== undefined ? ap.corps : null, nf = ap && ap.fl ? ap.fl : null;
+    if (JSON.stringify(nc) !== JSON.stringify(apCorps) || JSON.stringify(nf) !== JSON.stringify(apFl)) {
+      apCorps = nc; apFl = nf;
+      if (cur) { majHud(vue.hud); majObjets(vue.objets || []); }
+    }
     var corps = $('hs-corps');
     apercuJauge(corps.querySelector('.hs-g--reserve'), hud.reserve, ap ? ap.reserve : null);
     var ch = corps.querySelector('.hs-ch');
@@ -378,13 +541,16 @@ window.Histoire = (function () {
   function deselect() { if (sel) { sel = null; majActions(); } apercu(null); }
 
   function agir(a) {
-    if (occupe || !cur || !a || a.off) return;
+    if (occupe || !cur || !a || !possible(a)) return;
     sel = null; apercu(null);
     var S = cur.S, st = cur.def.faire(S, a.id, E);
     if (st === null && !fin) { rendre(); return; }   // simple remarque : rien n'a changé
+    var marche = !!S.mvt;
     pas(S.mvt); S.mvt = null;
-    run([850].concat(st || []));
+    // On prend son temps : la jauge descend lentement, la marche dure le temps de quelques pas
+    run([marche && !reduit ? 2300 : 1400].concat(st || []));
   }
+  var LENT = 1.5;   // toutes les pauses des tableaux sont allongées d'autant
 
   /* ---------- Suites d'étapes ---------- */
   function run(list) {
@@ -400,10 +566,10 @@ window.Histoire = (function () {
         if (f) montrerFin(f);
         return;
       }
-      var st = list[i++], r = typeof st === 'function' ? st(cur.S, E) : st;
+      var premier = i === 0, st = list[i++], r = typeof st === 'function' ? st(cur.S, E) : st;
       rendre();
       if (r && typeof r.then === 'function') r.then(next);
-      else setTimeout(next, typeof r === 'number' ? r : 0);
+      else setTimeout(next, typeof r === 'number' ? (premier ? r : r * LENT) : 0);
     }
     next();
   }
@@ -472,7 +638,10 @@ window.Histoire = (function () {
     var S = cur.S;
     sel = null; dit('');
     cur.def.depart(S);
+    var sc = $('hs-scene');
+    sc.classList.add('is-init');   // retour au début de la journée : le ciel saute, il ne repasse pas en arrière
     rendre();
+    requestAnimationFrame(function () { requestAnimationFrame(function () { sc.classList.remove('is-init'); }); });
     var st = cur.def.reprise ? cur.def.reprise(S, E) : null;
     if (st && st.length) run(st); else rendre();
   }
@@ -489,7 +658,7 @@ window.Histoire = (function () {
       if (jeton !== gen) return;
       modal('<p class="lc-modal__kicker">Tableau réussi</p><h2 class="lc-modal__title">' + o.titre + '</h2>' +
         '<div class="lc-modal__text">' + (o.texte || '') + (o.apres || '') + '</div>' +
-        '<div class="lc-actions"><button type="button" class="lc-btn lc-btn--go" data-do="chaine">Construire la chaîne</button></div>', true);
+        '<div class="lc-actions"><button type="button" class="lc-btn lc-btn--go" data-do="chaine">Construire la chaîne</button></div>', 'large hs-centre');
     }, 1400);
   }
 
@@ -499,6 +668,7 @@ window.Histoire = (function () {
     fermerChaine();
     chaineOk = false;
     box.innerHTML = '<div class="hs-chaine__head"><div class="hs-chaine__txt"><p class="lc-modal__kicker">' + ch.titre + '</p><p class="hs-chaine__tache">' + ch.tache + '</p></div>' +
+      '<button type="button" class="hs-rond hs-rond--aide" data-do="aide" aria-label="Ce qui est attendu" title="Ce qui est attendu">?</button>' +
       '<button type="button" class="lc-btn lc-btn--go hs-chaine__ok" data-do="suivant" hidden>Continuer</button></div><div class="hs-chaine__host ch-host"></div>';
     box.hidden = false;
     lab = window.Chaine.create(box.querySelector('.hs-chaine__host'), {
@@ -510,6 +680,12 @@ window.Histoire = (function () {
       '<p>Glisse les pièces depuis le menu de droite : elles s\'aimantent. Une chaîne correcte devient <b class="ok-word">verte</b>.</p></div>' +
       '<div class="lc-task"><span class="lc-task__ico" aria-hidden="true">➜</span><span>' + ch.tache + '</span></div>' +
       '<div class="lc-actions"><button type="button" class="lc-btn lc-btn--go" data-do="fermer">C\'est parti</button></div>');
+  }
+  // Bouton « ? » : ce qui est attendu, pièce par pièce (énergie de la source, énergies du convertisseur…)
+  function aideChaine() {
+    var ch = cur.def.chaine;
+    modal('<p class="lc-modal__kicker">' + ch.titre + '</p><h2 class="lc-modal__title">Ce qui est attendu</h2><div class="lc-modal__text hs-aide">' + (ch.aide || ch.consigne) + '</div>' +
+      '<div class="lc-actions"><button type="button" class="lc-btn lc-btn--go" data-do="fermer">Compris</button></div>', 'large');
   }
   function verifierChaine() {
     if (chaineOk || !lab || !cur) return;
@@ -573,14 +749,17 @@ window.Histoire = (function () {
       html += '</section>';
     });
     html += '<label class="hs-mem__fx"><input type="checkbox" data-do="reduit"' + (reduit ? ' checked' : '') + '> Effets réduits (moins de mouvements à l\'écran)</label>';
-    modal(html, true);
+    modal(html, 'xl');
   }
 
   /* ---------- Fenêtre ---------- */
-  function modal(html, large) {
-    var card = $('hs-card');
+  // taille : rien (normale), true / 'large', 'xl' (Mémoire) ; 'hs-centre' : texte centré
+  function modal(html, taille) {
+    var card = $('hs-card'), t = taille === true ? 'large' : (taille || '');
     card.innerHTML = html;
-    card.classList.toggle('lc-card--wide', !!large);
+    card.classList.toggle('lc-card--wide', /large|xl/.test(t));
+    card.classList.toggle('hs-card--xl', /xl/.test(t));
+    card.classList.toggle('hs-centre', /hs-centre/.test(t));
     card.scrollTop = 0;
     $('hs-modal').hidden = false;
     requestAnimationFrame(function () { if (window.Activites) window.Activites.lier(card); });
@@ -620,13 +799,19 @@ window.Histoire = (function () {
     fermerChaine(); fermerModal();
     $('hs-reveal').hidden = true; $('hs-voile').hidden = true;
     var ep = EPOQUES[e], def = ep.tableaux[k];
-    cur = { e: e, k: k, ep: ep, def: def, S: { p: {} } };
+    cur = { e: e, k: k, ep: ep, def: def, S: { p: {} }, ouverts: {} };
+    apCorps = null; apFl = null;
+    $('hs-actions').dataset.t = '';
     prog.courant = cle(e, k); ecrire();
     poserDecor(def.decor);
     $('hs').dataset.decor = def.decor;
     def.depart(cur.S);
     dit('');
+    // Premier affichage sans transition (le Soleil et la Lune ne doivent pas glisser depuis un coin)
+    var sc = $('hs-scene');
+    sc.classList.add('is-init');
     rendre();
+    requestAnimationFrame(function () { requestAnimationFrame(function () { sc.classList.remove('is-init'); }); });
     modal('<p class="lc-modal__kicker">' + kicker() + '</p><h2 class="lc-modal__title">' + def.nom + '</h2>' +
       '<div class="lc-modal__text">' + def.texte + '</div>' +
       '<div class="lc-task"><span class="lc-task__ico" aria-hidden="true">➜</span><span>' + def.but + '</span></div>' +
@@ -664,10 +849,38 @@ window.Histoire = (function () {
     $('hs-quit').addEventListener('click', function () { window.App.show('screen-home'); });
     $('hs-modal').addEventListener('click', onModal);
     $('hs-modal').addEventListener('change', function (ev) { if (ev.target.dataset.do === 'reduit') setReduit(ev.target.checked); });
-    $('hs-chaine').addEventListener('click', function (ev) { if (ev.target.closest('[data-do="suivant"]')) suivant(); });
+    $('hs-chaine').addEventListener('click', function (ev) {
+      if (ev.target.closest('[data-do="suivant"]')) suivant();
+      else if (ev.target.closest('[data-do="aide"]')) aideChaine();
+    });
+    // Froid (comme « Les Bases de la chimie ») : flocons qui filent en biais et traînées de vent ; chaud : braises qui montent
+    var fr = '', ch = '', i, s;
+    for (i = 0; i < 40; i++) {
+      s = 3 + Math.random() * 4;
+      fr += '<span class="hs-flocon" style="left:' + (-30 + Math.random() * 120).toFixed(1) + '%;width:' + s.toFixed(1) + 'px;height:' + s.toFixed(1) +
+        'px;animation-duration:' + (3 + Math.random() * 3.5).toFixed(2) + 's;animation-delay:-' + (Math.random() * 6).toFixed(2) + 's"></span>';
+    }
+    for (i = 0; i < 8; i++) {
+      fr += '<span class="hs-vent" style="top:' + (6 + Math.random() * 88).toFixed(1) + '%;width:' + (90 + Math.random() * 120).toFixed(0) +
+        'px;animation-duration:' + (1.4 + Math.random() * 1.2).toFixed(2) + 's;animation-delay:-' + (Math.random() * 2).toFixed(2) + 's"></span>';
+    }
+    for (i = 0; i < 30; i++) {
+      s = 2.5 + Math.random() * 3.5;
+      ch += '<span class="hs-braise" style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + s.toFixed(1) + 'px;height:' + s.toFixed(1) +
+        'px;animation-duration:' + (3 + Math.random() * 3).toFixed(2) + 's;animation-delay:-' + (Math.random() * 6).toFixed(2) + 's"></span>';
+    }
+    $('hs-froid').innerHTML = fr; $('hs-chaud').innerHTML = ch;
 
     var box = $('hs-actions');
     box.addEventListener('click', function (ev) {
+      // Interrupteur (marcher / courir) : on bascule tout de suite, sans dépenser de temps
+      var opt = ev.target.closest('.hs-bas__opt');
+      if (opt) {
+        if (opt.disabled || occupe || !cur || !cur.def.basculer) return;
+        cur.def.basculer(cur.S, opt.closest('.hs-bascule').dataset.id, opt.dataset.v);
+        sel = null; rendre(); apercu(estTactile() ? null : optionBascule(opt));
+        return;
+      }
       var b = ev.target.closest('.hs-act');
       if (!b || b.disabled || occupe) return;
       var a = action(b.dataset.id);
@@ -678,6 +891,8 @@ window.Histoire = (function () {
     });
     box.addEventListener('mouseover', function (ev) {
       if (estTactile() || occupe) return;
+      var opt = ev.target.closest('.hs-bas__opt');
+      if (opt) { apercu(opt.disabled ? null : optionBascule(opt)); return; }
       var b = ev.target.closest('.hs-act');
       apercu(b && !b.disabled ? action(b.dataset.id) : null);
     });
@@ -689,13 +904,26 @@ window.Histoire = (function () {
       if (!b || occupe || !cur || !vue.choix) return;
       var q = vue.choix.filter(function (x) { return x.cle === b.dataset.cle; })[0];
       if (!q) return;
-      cur.S.choix[q.cle] = q.options[+b.dataset.i].v;
+      var v = q.options[+b.dataset.i].v;
+      cur.S.choix[q.cle] = v; cur.S.survol = null;
+      if (cur.def.choisir) cur.def.choisir(cur.S, q.cle, v, E);
       rendre();
     });
+    // Survol d'un choix (ordinateur) : le tableau peut montrer ce que ce choix donnerait (ex. la torche en main)
+    $('hs-prep').addEventListener('mouseover', function (ev) {
+      if (estTactile() || occupe || !cur || !vue.choix) return;
+      var b = ev.target.closest('.hs-opt'), S = cur.S, nv = null;
+      if (b) { var q = vue.choix.filter(function (x) { return x.cle === b.dataset.cle; })[0]; if (q) nv = { cle: q.cle, v: q.options[+b.dataset.i].v }; }
+      if (JSON.stringify(nv) === JSON.stringify(S.survol || null)) return;
+      S.survol = nv; rendre();
+    });
+    $('hs-prep').addEventListener('mouseleave', function () { if (cur && cur.S.survol) { cur.S.survol = null; rendre(); } });
     $('hs-scene').addEventListener('animationend', function (ev) {
       if (ev.target === $('hs-scene')) ev.target.classList.remove('is-marche', 'is-course');
     });
-    window.addEventListener('resize', function () { if (cur && document.getElementById('screen-histoire').classList.contains('active')) majFx(vue.fx || {}); });
+    window.addEventListener('resize', function () {
+      if (cur && document.getElementById('screen-histoire').classList.contains('active')) { majObjets(vue.objets || []); majFx(vue.fx || {}); }
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 

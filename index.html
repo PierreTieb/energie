@@ -258,14 +258,18 @@
         <div class="hs-fx__noir"></div>
         <div class="hs-fx__plein"></div>
       </div>
+      <!-- Objet tenu, tout près de la caméra (en bas à droite) ; objets du décor ou du sac (colonne de droite) -->
+      <div class="hs-tenu" id="hs-tenu"></div>
       <div class="hs-objets" id="hs-objets"></div>
-      <!-- Ressenti : devant tout ce qu'on voit, sous l'ATH -->
+      <!-- Ressenti : devant tout ce qu'on voit, sous l'ATH (froid et chaud comme dans « Les Bases de la chimie ») -->
       <div class="hs-fx hs-fx--vue" aria-hidden="true">
-        <div class="hs-fx__chaud"></div>
-        <div class="hs-fx__givre"></div>
+        <div class="hs-fx__chaud" id="hs-chaud"></div>
+        <div class="hs-fx__froid" id="hs-froid"></div>
+        <div class="hs-fx__teinte"></div>
         <div class="hs-fx__fatigue"></div>
       </div>
 
+      <div class="hs-gauche">
       <div class="hs-corps" id="hs-corps" hidden>
         <div class="hs-corps__t"><span id="hs-corps-ico"></span>Mon corps</div>
         <div class="hs-g hs-g--reserve"><span class="hs-g__lab">Réserve d'énergie</span><div class="hs-g__bar"><i class="hs-g__fill"></i><i class="hs-g__ghost"></i></div></div>
@@ -275,6 +279,8 @@
           <div class="hs-ch__ends"><span>trop froid</span><span>bien</span><span>trop chaud</span></div>
         </div>
         <div class="hs-corps__fl"></div>
+      </div>
+      <div class="hs-actions" id="hs-actions"></div>
       </div>
 
       <div class="hs-haut">
@@ -287,7 +293,6 @@
 
       <div class="hs-prep" id="hs-prep" hidden></div>
       <div class="hs-dit is-vide" id="hs-dit" aria-live="polite"></div>
-      <div class="hs-actions" id="hs-actions"></div>
 
       <div class="hs-reveal" id="hs-reveal" hidden></div>
       <div class="hs-voile" id="hs-voile" hidden></div>
