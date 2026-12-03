@@ -236,7 +236,34 @@
       icon: '<path d="M32 4C19 4 12 13 12 23c0 10 9 17 14 23h12c5-6 14-13 14-23C52 13 45 4 32 4z" fill="#F7B9CB" stroke="#C4698A" stroke-width="2.4" stroke-linejoin="round"/>' +
         '<path d="M32 4c-6 0-9 9-9 19 0 9 3 16 5 23h8c2-7 5-14 5-23 0-10-3-19-9-19z" fill="#FFE58A" stroke="#C4698A" stroke-width="1.8"/>' +
         '<path d="M27 46l1 7M37 46l-1 7" stroke="#8A5E36" stroke-width="1.6"/>' +
-        '<rect x="26" y="53" width="12" height="8" rx="2" fill="#C99A6B" stroke="#8A5E36" stroke-width="2"/>' + REFLET('M17 18q2-7 9-10') }
+        '<rect x="26" y="53" width="12" height="8" rx="2" fill="#C99A6B" stroke="#8A5E36" stroke-width="2"/>' + REFLET('M17 18q2-7 9-10') },
+    // Ajoutés avec le mode histoire (époque 1)
+    { id: 'feudecamp', nom: 'Feu de camp', in: 'chimique', out: ['thermique', 'lumineuse'],
+      aide: 'Le bois brûle (une combustion, réaction chimique). On fait un feu de camp surtout pour se réchauffer ; il éclaire aussi.',
+      icon: '<path d="M32 6c6 9 14 15 14 26a14 14 0 0 1-28 0c0-7 4-10 6-15 2 4 4 6 6 6 0-6 0-11 2-17z" fill="#FFB347" stroke="#E2603A" stroke-width="2.2" stroke-linejoin="round"/>' +
+        '<path d="M32 24c4 4 7 8 7 12a7 7 0 0 1-14 0c0-4 3-8 7-12z" fill="#FFE58A"/>' +
+        '<g stroke="#8A5E36" stroke-width="2.4" stroke-linejoin="round"><path d="M6 50l46-11 4 7-46 11z" fill="#C99A6B"/><path d="M58 50L12 39l-4 7 46 11z" fill="#B9874F"/></g>' +
+        '<g fill="#A9B2BC" stroke="#6D7682" stroke-width="1.6"><ellipse cx="6" cy="58" rx="5" ry="3.4"/><ellipse cx="58" cy="58" rx="5" ry="3.4"/><ellipse cx="32" cy="60" rx="5" ry="3"/></g>' },
+    { id: 'batons', nom: 'Bâtons frottés', in: 'mecanique', out: ['thermique'],
+      aide: 'On frotte très vite un bâton contre un autre. Le frottement chauffe tant le bois qu\'il finit par fumer… puis par prendre feu.',
+      icon: '<g fill="none" stroke="#B9C3CF" stroke-width="2.4" stroke-linecap="round" opacity=".9"><path d="M26 30c-4-4 4-7 0-11s4-7 0-11"/><path d="M34 28c-3-3 3-6 0-9"/></g>' +
+        '<path d="M4 50h56" stroke="#8A5E36" stroke-width="8" stroke-linecap="round"/><path d="M4 50h56" stroke="#C99A6B" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M14 60L50 14" stroke="#8A5E36" stroke-width="7" stroke-linecap="round"/><path d="M14 60L50 14" stroke="#D9B07C" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<g fill="#FFB347" stroke="#E2603A" stroke-width="1"><circle cx="18" cy="43" r="2.6"/><circle cx="27" cy="44" r="2"/><circle cx="23" cy="38" r="1.6"/></g>' },
+    // Seulement dans le mode histoire : même fonctionnement et même but qu'une bougie (pas dans le menu du labo)
+    { id: 'torche', nom: 'Torche', in: 'chimique', out: ['thermique', 'lumineuse'], cache: true,
+      aide: 'Le bois de la torche brûle (une combustion, réaction chimique). Sa grande flamme chauffe beaucoup et éclaire un peu.',
+      icon: '<path d="M29 62l5-30" stroke="#8A5E36" stroke-width="6.4" stroke-linecap="round"/><path d="M29 62l5-30" stroke="#C99A6B" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path d="M33 3c8 9 13 14 13 21a12 12 0 0 1-24 0c0-6 3-9 6-13 2 3 3 5 5 5 0-5-1-9 0-13z" fill="#FFB347" stroke="#E2603A" stroke-width="2.2" stroke-linejoin="round"/>' +
+        '<path d="M34 15c3 3 6 6 6 9a6 6 0 0 1-12 0c0-3 3-6 6-9z" fill="#FFE58A"/>' +
+        '<path d="M26 31h15l-2 8H28z" fill="#C9A27A" stroke="#8A5E36" stroke-width="2" stroke-linejoin="round"/><path d="M28 35h12" stroke="#8A5E36" stroke-width="1.6"/>' },
+    { id: 'lampegraisse', nom: 'Lampe à graisse', in: 'chimique', out: ['thermique', 'lumineuse'], cache: true,
+      aide: 'Une pierre creusée remplie de graisse, avec une mèche. La graisse brûle doucement (une combustion, réaction chimique) : la petite flamme éclaire longtemps.',
+      icon: '<path d="M45 14c4 5 7 8 7 12a7 7 0 0 1-14 0c0-4 3-7 7-12z" fill="#FFB347" stroke="#E2603A" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M45 21c2 2 3 4 3 6a3 3 0 0 1-6 0c0-2 1-4 3-6z" fill="#FFE58A"/>' +
+        '<path d="M41 40l4-6" stroke="#55585F" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<path d="M5 39q27 6 54 0-3 19-27 19T5 39z" fill="#C9C1B4" stroke="#7D7466" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<ellipse cx="32" cy="39.5" rx="26" ry="4.5" fill="#F3E3B5" stroke="#7D7466" stroke-width="2"/>' + REFLET('M12 46q6 6 14 7') }
   ];
 
   window.CHAINE_DATA = { FORMES: FORMES, ORDRE_FORMES: ORDRE_FORMES, SOURCES: SOURCES, CONVERTISSEURS: CONVERTISSEURS };
