@@ -84,9 +84,10 @@ window.Challenge = (function () {
   function marche() { if (run && !run.from) run.from = performance.now(); }
   function pause() { if (run && run.from) { run.base += (performance.now() - run.from) / 1000; run.from = 0; } }
   function affiche() { $('cc-time').textContent = horloge(total()); }
-  function penalite(s, passe) {
+  // epreuve : 1 (questions) ou 2 (chaînes) ; le nombre de pénalités de chaque épreuve sert au détail final
+  function penalite(s, epreuve) {
     run.pen += s;
-    if (passe) run.passes++; else run.fautes++;
+    run.nb[epreuve]++;
     affiche();
     var p = $('cc-pen');
     p.textContent = '+' + s + ' s';
@@ -113,7 +114,7 @@ window.Challenge = (function () {
 
   // code : code du duel (rien en solo)
   function start(code) {
-    run = { base: 0, from: 0, pen: 0, fautes: 0, passes: 0, duel: code || null,
+    run = { base: 0, from: 0, pen: 0, nb: { 1: 0, 2: 0 }, duel: code || null,
       seed: code ? codeToNum(code) : Math.floor(Math.random() * NCODES) };
     questions = tirerQuestions(); qi = 0; niveau = 0; tirs = [0, 0, 0]; busy = false;
     App.show('screen-course');
@@ -122,10 +123,30 @@ window.Challenge = (function () {
     tick = setInterval(affiche, 250);
     // Duel : le compte à rebours a déjà eu lieu, la course part tout de suite (en même temps chez les deux joueurs)
     if (code) { marche(); montrerQuestion(); return; }
-    modal('<p class="lc-modal__kicker">Épreuve 1 / 2</p><h2 class="lc-modal__title">Les questions</h2>' +
-      '<div class="lc-modal__text"><p>' + NB_Q + ' questions, 3 propositions à chaque fois : une seule est juste.</p>' +
-      '<p>Réponse fausse : <b class="cc-red">+' + PEN.faux + ' s</b>. Question passée : <b class="cc-red">+' + PEN.passer + ' s</b>.</p></div>' +
-      '<div class="lc-actions"><button type="button" class="lc-btn lc-btn--go" data-do="go1">Partez !</button></div>');
+    modal(tableau1() + '<div class="lc-actions"><button type="button" class="lc-btn lc-btn--go" data-do="go1">Partez !</button></div>');
+  }
+
+  // Petits tableaux présentés avant chaque épreuve (seul endroit où les pénalités sont expliquées)
+  function tableau(n, titre, lignes) {
+    return '<p class="lc-modal__kicker">Épreuve ' + n + ' / 2</p><h2 class="lc-modal__title">' + titre + '</h2>' +
+      '<table class="cc-tab"><tbody>' + lignes.map(function (l) {
+        return '<tr' + (l[2] ? ' class="cc-tab__pen"' : '') + '><th>' + l[0] + '</th><td>' + l[1] + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+  function tableau1() {
+    return tableau(1, 'Les questions', [
+      [NB_Q + ' questions', '3 propositions, une seule est juste'],
+      ['Réponse fausse', '+' + PEN.qcm + ' s', 1],
+      ['Question passée', '+' + PEN.qcm + ' s', 1]
+    ]);
+  }
+  function tableau2() {
+    return tableau(2, 'Les chaînes d\'énergie', [
+      ['3 chaînes', 'à construire dans le labo, de plus en plus difficiles (★, ★★, ★★★)'],
+      ['Valider', 'rien ne devient vert : c\'est <b>Valider</b> qui dit si ta chaîne est juste'],
+      ['Chaîne fausse', '+' + PEN.chaine + ' s', 1],
+      ['Chaîne changée', '+' + PEN.chaine + ' s', 1]
+    ]) + '<p class="muted cc-tab__note">Le chrono est arrêté pendant que tu lis.</p>';
   }
 
   /* ----- Épreuve 1 : les questions ----- */
@@ -134,7 +155,7 @@ window.Challenge = (function () {
     busy = false;
     $('cc-kicker').textContent = prefixe() + 'Épreuve 1 · Question ' + (qi + 1) + ' / ' + NB_Q;
     $('cc-title').textContent = 'Les questions';
-    $('cc-skip').innerHTML = 'Passer <small>+' + PEN.passer + ' s</small>';
+    $('cc-skip').innerHTML = 'Passer <small>+' + PEN.qcm + ' s</small>';
     $('cc-skip').hidden = false; $('cc-check').hidden = true;
     $('cc-task').innerHTML = '';
     $('cc-bar').hidden = true;
@@ -161,19 +182,15 @@ window.Challenge = (function () {
     } else {
       b.disabled = true;
       b.classList.add('bad');
-      msg.className = 'cq__msg'; msg.textContent = 'Non : +' + PEN.faux + ' s. Essaie encore !';
-      penalite(PEN.faux);
+      msg.className = 'cq__msg'; msg.textContent = 'Non : +' + PEN.qcm + ' s. Essaie encore !';
+      penalite(PEN.qcm, 1);
     }
   }
   function suivante() {
     qi++;
     if (qi < NB_Q) { montrerQuestion(); return; }
     pause();
-    modal('<p class="lc-modal__kicker">Épreuve 2 / 2</p><h2 class="lc-modal__title">Les chaînes d\'énergie</h2>' +
-      '<div class="lc-modal__text"><p>Construis 3 chaînes dans le labo, de plus en plus difficiles. Quand ta chaîne est prête, appuie sur <b>Valider</b>.</p>' +
-      '<p>Chaîne fausse : <b class="cc-red">+' + PEN.faux + ' s</b>. Changer de chaîne : <b class="cc-red">+' + PEN.passer + ' s</b>.</p>' +
-      '<p class="muted">Le chrono est arrêté pendant que tu lis.</p></div>' +
-      '<div class="lc-actions"><button type="button" class="lc-btn lc-btn--go" data-do="go2">C\'est reparti !</button></div>');
+    modal(tableau2() + '<div class="lc-actions"><button type="button" class="lc-btn lc-btn--go" data-do="go2">C\'est reparti !</button></div>');
   }
 
   /* ----- Épreuve 2 : les chaînes ----- */
@@ -183,7 +200,7 @@ window.Challenge = (function () {
     var etoiles = '★★★'.slice(0, niveau + 1);
     $('cc-kicker').textContent = prefixe() + 'Épreuve 2 · Chaîne ' + (niveau + 1) + ' / 3 · ' + etoiles;
     $('cc-title').textContent = 'Les chaînes';
-    $('cc-skip').innerHTML = 'Changer <small>+' + PEN.passer + ' s</small>';
+    $('cc-skip').innerHTML = 'Changer <small>+' + PEN.chaine + ' s</small>';
     $('cc-skip').hidden = false; $('cc-check').hidden = false;
     $('cc-bar').hidden = false;
     $('cc-bar').classList.remove('done', 'bad');
@@ -193,7 +210,8 @@ window.Challenge = (function () {
     w.className = 'lc-work lc-work--chaine cc-work';
     w.innerHTML = '<div class="lc-chaine"><div class="ch-host"></div></div>';
     lab = Chaine.create(w.querySelector('.ch-host'), {
-      sources: c.sources, convs: c.convs, formes: c.formes, sansVert: true,
+      // Menu mélangé (la bonne pièce est citée en premier dans les données) ; même ordre chez les deux joueurs d'un duel
+      sources: shuffle(c.sources, rng(4, niveau * 100 + tirs[niveau])), convs: shuffle(c.convs, rng(5, niveau * 100 + tirs[niveau])), formes: c.formes, sansVert: true,
       hint: 'Glisse les pièces depuis le menu. Rien ne devient vert ici : c\'est <b>Valider</b> qui dira si ta chaîne est juste.'
     });
     lab.open();
@@ -203,10 +221,10 @@ window.Challenge = (function () {
     var ok = false;
     try { ok = mission.verifier(lab.paths()); } catch (e) { ok = false; }
     if (!ok) {
-      penalite(PEN.faux);
+      penalite(PEN.chaine, 2);
       var bar = $('cc-bar');
       bar.classList.remove('bad'); void bar.offsetWidth; bar.classList.add('bad');
-      App.say('Pas encore : +' + PEN.faux + ' s. Vérifie chaque énergie consommée et produite, et relis la consigne.', 3200);
+      App.say('Pas encore : +' + PEN.chaine + ' s. Vérifie chaque énergie consommée et produite, et relis la consigne.', 3200);
       return;
     }
     busy = true;
@@ -222,8 +240,9 @@ window.Challenge = (function () {
   }
   function passer() {
     if (busy || !run) return;
-    penalite(PEN.passer, true);
-    if ($('cc-check').hidden) { busy = true; suivante(); }
+    var qcm = $('cc-check').hidden;
+    penalite(qcm ? PEN.qcm : PEN.chaine, qcm ? 1 : 2);
+    if (qcm) { busy = true; suivante(); }
     else montrerChaine(tirerChaine(niveau));
   }
 
@@ -232,21 +251,23 @@ window.Challenge = (function () {
   function detail() {
     return '<ul class="cc-res__det">' +
       '<li><span>Temps de course</span><b>' + duree(run.base) + '</b></li>' +
-      '<li><span>Réponses fausses (' + run.fautes + ' × ' + PEN.faux + ' s)</span><b>+' + run.fautes * PEN.faux + ' s</b></li>' +
-      '<li><span>Questions passées, chaînes changées (' + run.passes + ' × ' + PEN.passer + ' s)</span><b>+' + run.passes * PEN.passer + ' s</b></li>' +
+      '<li><span>Questions : fausses ou passées (' + run.nb[1] + ' × ' + PEN.qcm + ' s)</span><b>+' + run.nb[1] * PEN.qcm + ' s</b></li>' +
+      '<li><span>Chaînes : fausses ou changées (' + run.nb[2] + ' × ' + PEN.chaine + ' s)</span><b>+' + run.nb[2] * PEN.chaine + ' s</b></li>' +
       '</ul>';
   }
   function fin() {
     pause();
     clearInterval(tick);
     if (run.duel) return finDuel();
-    var t = total(), rec = readRecord(), record = !rec || t < rec.t;
+    var t = total(), rec = readRecord(), record = !rec || t < rec.t, md = medaille(t);
     if (record) writeRecord({ t: t, date: new Date().toISOString() });
+    majAccueil();
     affiche();
-    if (record) Confetti.burst();
+    if (record || md) Confetti.burst();
     modal('<div class="cc-res">' +
-      '<p class="lc-modal__kicker">Arrivée !</p>' +
-      '<div class="cc-res__time">' + duree(t) + '</div>' +
+      '<p class="lc-modal__kicker">Arrivée !</p>' + medailleHtml(md, true) +
+      '<h2 class="lc-modal__title cc-res__md">' + (md ? 'Médaille ' + md.nom + ' !' : 'Pas de médaille cette fois') + '</h2>' +
+      '<div class="cc-res__time">' + duree(t) + '</div>' + conseil(t, md) +
       (record ? '<p class="cc-res__rec">' + (rec ? 'Nouveau record !' : 'Premier record !') + '</p>'
         : '<p class="muted">Ton record : <b>' + duree(rec.t) + '</b></p>') +
       detail() + '</div>' +
@@ -263,6 +284,7 @@ window.Challenge = (function () {
     modal('<div class="cc-res">' + DUO_SVG +
       '<p class="lc-modal__kicker">Fin du duel ' + run.duel + '</p>' +
       '<div class="cc-res__time">' + duree(total()) + '</div>' +
+      (medaille(total()) ? '<p class="cc-res__rec">Médaille ' + medaille(total()).nom + '</p>' : '') +
       '<p class="cc-res__msg">Compare ton temps avec celui de ton adversaire : <b>le plus rapide gagne le duel !</b></p>' +
       detail() + '</div>' +
       '<div class="lc-actions"><button type="button" class="lc-btn" data-do="menu">Retour</button>' +
@@ -300,7 +322,7 @@ window.Challenge = (function () {
       '<p class="cc-code">' + code + '</p>' +
       '<p class="lc-modal__text">' + (mode === 'create' ? 'Donne ce code à ton adversaire. ' : '') +
       'Quand vous êtes prêts tous les deux, lancez la course en même temps !</p>' +
-      '<p class="muted">5 questions puis 3 chaînes. Réponse fausse <b class="cc-red">+' + PEN.faux + ' s</b>, question passée ou chaîne changée <b class="cc-red">+' + PEN.passer + ' s</b>.</p>' +
+      '<div class="cc-duel__tab">' + tableau1() + '</div>' +
       '<div class="lc-actions"><button type="button" class="lc-btn" data-do="close">Annuler</button>' +
       '<button type="button" class="lc-btn lc-btn--go" data-do="launch" data-code="' + code + '">Lancer la course</button></div></div>');
   }
@@ -365,13 +387,57 @@ window.Challenge = (function () {
     run = null;
   }
 
-  // Écran d'accueil du Challenge : le record
+  /* ---------- Médailles ---------- */
+  // La médaille se recalcule depuis le temps : un ancien record suit les seuils actuels
+  function medaille(t) { for (var i = 0; i < D.MEDAILLES.length; i++) if (t < D.MEDAILLES[i].max) return D.MEDAILLES[i]; return null; }
+  // Médaille dessinée au pastel (comme les icônes de l'appli). Le dessin reste fixe : seuls le reflet
+  // et les étincelles posés par-dessus bougent (transformations CSS, le filtre pastel n'est jamais recalculé).
+  var METAL = {
+    bronze:  { disc: '#F2C29A', bord: '#B87A4B', creux: '#F9DCC2', etoile: '#FFF1E2', r1: '#BFE5AE', r2: '#5E9C46' },
+    argent:  { disc: '#DCE4EE', bord: '#8394A8', creux: '#EEF3F8', etoile: '#FFFFFF', r1: '#F6B5AE', r2: '#C2423B' },
+    or:      { disc: '#F8D877', bord: '#B88A2E', creux: '#FBE7A6', etoile: '#FFF6D2', r1: '#9ECDF4', r2: '#3F86C8' },
+    platine: { disc: '#E4E6F6', bord: '#8A86C0', creux: '#F3F1FC', etoile: '#FFFFFF', r1: '#DABDED', r2: '#9463BA' }
+  };
+  function medailleSvg(id) {
+    var m = METAL[id];
+    return '<svg class="medal__svg" viewBox="0 0 64 80" aria-hidden="true"><g filter="url(#pastel)">' +
+      '<path d="M17 2h11l8 28H25z" fill="' + m.r1 + '" stroke="' + m.r2 + '" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M47 2H36l-8 28h11z" fill="' + m.r1 + '" stroke="' + m.r2 + '" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="M21.5 4l7 24M42.5 4l-7 24" stroke="#fff" stroke-width="2" opacity=".7"/>' +
+      '<circle cx="32" cy="52" r="24" fill="' + m.disc + '" stroke="' + m.bord + '" stroke-width="2.8"/>' +
+      '<circle cx="32" cy="52" r="17" fill="' + m.creux + '" stroke="' + m.bord + '" stroke-width="1.6" opacity=".95"/>' +
+      '<path d="M32 41l3.3 6.8 7.5 1.1-5.4 5.3 1.3 7.4L32 58.1l-6.7 3.5 1.3-7.4-5.4-5.3 7.5-1.1z" fill="' + m.etoile + '" stroke="' + m.bord + '" stroke-width="1.5" stroke-linejoin="round"/>' +
+      '<path d="M15 45q3-10 13-13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>' +
+      '</g></svg>';
+  }
+  function medailleHtml(md, big, cls) {
+    if (!md) return big ? '<div class="cc-nomedal" aria-hidden="true">⏱️</div>' : '';
+    return '<div class="medal medal--' + md.id + (big ? ' medal--big' : '') + (cls ? ' ' + cls : '') + '" role="img" aria-label="Médaille ' + md.nom + '">' +
+      medailleSvg(md.id) + '<span class="medal__shine"></span>' +
+      (big ? '<i class="medal__spark"></i><i class="medal__spark"></i><i class="medal__spark"></i>' : '') + '</div>';
+  }
+  // Ce qu'il manque pour la médaille suivante (le platine reste une surprise une fois l'or obtenu)
+  function conseil(t, md) {
+    var i = md ? D.MEDAILLES.indexOf(md) : D.MEDAILLES.length;
+    if (i <= 1) return '';
+    var cible = D.MEDAILLES[i - 1];
+    return '<p class="muted cc-res__tip">Encore ' + duree(t - cible.max + 1) + ' de moins et tu décroches la médaille ' + cible.nom + '.</p>';
+  }
+
+  // Le record et sa médaille : sur l'écran du Challenge et sur le bouton de l'accueil (dès la première course)
   function majAccueil() {
-    var r = readRecord();
-    $('cc-record').innerHTML = r ? 'Ton record : <b>' + duree(r.t) + '</b>' : 'Pas encore de record : à toi de jouer !';
+    var r = readRecord(), md = r && medaille(r.t);
+    $('cc-record').innerHTML = r ? medailleHtml(md, false, 'medal--rec') + '<span>Ton record<b>' + duree(r.t) + '</b>' + (md ? '<small>Médaille ' + md.nom + '</small>' : '') + '</span>'
+      : '<span>Pas encore de record : à toi de jouer !</span>';
+    var btn = $('btn-challenge'), best = btn.querySelector('.mode-btn__best'), med = btn.querySelector('.cc-btn-medal');
+    best.hidden = !r;
+    best.textContent = r ? 'Record : ' + duree(r.t) : '';
+    med.innerHTML = medailleHtml(md, false, 'medal--btn');
+    btn.classList.toggle('has-medal', !!md);
   }
 
   function init() {
+    majAccueil();
     $('cc-solo').addEventListener('click', function () { start(); });
     $('cc-duel').addEventListener('click', ouvrirDuel);
     $('cc-quit').addEventListener('click', quitter);
